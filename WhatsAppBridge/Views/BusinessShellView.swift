@@ -9,61 +9,31 @@ struct BusinessShellView: View {
         TabView(selection: $selection) {
             ConversationsView()
                 .tabItem {
-                    Label(
-                        "צ׳אטים",
-                        systemImage:
-                            selection == 0
-                            ? "message.fill"
-                            : "message"
-                    )
+                    Label("צ׳אטים", systemImage: "bubble.left.and.bubble.right.fill")
                 }
                 .tag(0)
 
             CustomersView()
                 .tabItem {
-                    Label(
-                        "לקוחות",
-                        systemImage:
-                            selection == 1
-                            ? "person.2.fill"
-                            : "person.2"
-                    )
+                    Label("אנשי קשר", systemImage: "person.crop.circle")
                 }
                 .tag(1)
 
             CatalogView()
                 .tabItem {
-                    Label(
-                        "קטלוג",
-                        systemImage:
-                            selection == 2
-                            ? "bag.fill"
-                            : "bag"
-                    )
+                    Label("קטלוג", systemImage: "bag")
                 }
                 .tag(2)
 
             BusinessToolsView()
                 .tabItem {
-                    Label(
-                        "כלים",
-                        systemImage:
-                            selection == 3
-                            ? "briefcase.fill"
-                            : "briefcase"
-                    )
+                    Label("כלים", systemImage: "square.grid.2x2")
                 }
                 .tag(3)
 
             SettingsView()
                 .tabItem {
-                    Label(
-                        "הגדרות",
-                        systemImage:
-                            selection == 4
-                            ? "gearshape.fill"
-                            : "gearshape"
-                    )
+                    Label("הגדרות", systemImage: "gearshape")
                 }
                 .tag(4)
         }

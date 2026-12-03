@@ -5,26 +5,31 @@ import UIKit
 /// Adaptive colors, Dynamic Type, spacing, radii, motion, and haptics.
 /// List rows should use solid fills. Materials belong on single chrome surfaces, not cells.
 enum UltraPalette {
-    static let accent = adaptive(light: 0x0B6E56, dark: 0x3DDC97)
-    static let accentDeep = adaptive(light: 0x085544, dark: 0x14956A)
-    static let canvas = adaptive(light: 0xF3F1EC, dark: 0x0C1210)
-    static let surface = adaptive(light: 0xFFFDFB, dark: 0x151C19)
-    static let surfaceRaised = adaptive(light: 0xFFFFFF, dark: 0x1C2622)
-    static let fill = adaptive(light: 0xE7E3DB, dark: 0x24302B)
-    static let ink = adaptive(light: 0x17211C, dark: 0xF4F7F5)
-    static let secondary = adaptive(light: 0x5C675F, dark: 0xA7B2AB)
-    static let muted = adaptive(light: 0x7A847C, dark: 0x8B9690)
-    static let hairline = adaptive(light: 0xDDD8CF, dark: 0x2C3833)
-    static let incoming = surfaceRaised
-    static let outgoing = adaptive(light: 0xDDF3E4, dark: 0x12493C)
-    static let outgoingInk = adaptive(light: 0x10241C, dark: 0xF4FBF7)
-    static let readReceipt = adaptive(light: 0x1D6FD0, dark: 0x7CC4FF)
+    // Layout colors follow the familiar messaging-app pattern. The product name stays ULTRA-SAP.
+    static let accent = adaptive(light: 0x128C7E, dark: 0x25D366)
+    static let accentDeep = adaptive(light: 0x075E54, dark: 0x0B6E56)
+    static let badgeGreen = adaptive(light: 0x25D366, dark: 0x25D366)
+    static let welcome = adaptive(light: 0x075E54, dark: 0x0B141A)
+    static let canvas = adaptive(light: 0xFFFFFF, dark: 0x111B21)
+    static let surface = adaptive(light: 0xFFFFFF, dark: 0x111B21)
+    static let surfaceRaised = adaptive(light: 0xFFFFFF, dark: 0x202C33)
+    static let fill = adaptive(light: 0xF0F2F5, dark: 0x202C33)
+    static let ink = adaptive(light: 0x111B21, dark: 0xE9EDEF)
+    static let secondary = adaptive(light: 0x667781, dark: 0x8696A0)
+    static let muted = adaptive(light: 0x8696A0, dark: 0x8696A0)
+    static let hairline = adaptive(light: 0xE9EDEF, dark: 0x2A3942)
+    static let incoming = adaptive(light: 0xFFFFFF, dark: 0x202C33)
+    static let outgoing = adaptive(light: 0xD9FDD3, dark: 0x005C4B)
+    static let outgoingInk = adaptive(light: 0x111B21, dark: 0xE9EDEF)
+    static let readReceipt = adaptive(light: 0x53BDEB, dark: 0x53BDEB)
     static let warning = adaptive(light: 0x9A6200, dark: 0xF0B429)
     static let danger = adaptive(light: 0xC23B3B, dark: 0xFF8A80)
-    static let unreadWash = adaptive(light: 0xF4FBF7, dark: 0x12201B)
-    static let pin = adaptive(light: 0x0B6E56, dark: 0x3DDC97)
+    static let unreadWash = adaptive(light: 0xFFFFFF, dark: 0x111B21)
+    static let chatCanvas = adaptive(light: 0xE5DDD5, dark: 0x0B141A)
+    static let composerBar = adaptive(light: 0xF0F2F5, dark: 0x1F2C34)
+    static let pin = adaptive(light: 0x128C7E, dark: 0x25D366)
     static let archive = adaptive(light: 0xC47B2B, dark: 0xE7A35A)
-    static let mute = adaptive(light: 0x4C5D8A, dark: 0xA9B8DE)
+    static let mute = adaptive(light: 0x54656F, dark: 0x8696A0)
 
     static func adaptive(light: UInt32, dark: UInt32) -> Color {
         Color(uiColor: UIColor { traits in
@@ -71,6 +76,91 @@ enum UltraRadius {
     static let bubbleJoin: CGFloat = 7
     static let card: CGFloat = 20
     static let composer: CGFloat = 22
+}
+
+enum UltraClock {
+    private static let time: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "he_IL")
+        formatter.dateStyle = .none
+        formatter.timeStyle = .short
+        return formatter
+    }()
+    private static let weekday: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "he_IL")
+        formatter.setLocalizedDateFormatFromTemplate("EEE")
+        return formatter
+    }()
+    private static let dayMonth: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "he_IL")
+        formatter.setLocalizedDateFormatFromTemplate("ddMM")
+        return formatter
+    }()
+    private static let dayChip: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "he_IL")
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+        return formatter
+    }()
+
+    static func listStamp(from raw: Int64) -> String {
+        guard raw > 0 else { return "" }
+        var seconds = raw
+        if seconds > 10_000_000_000 { seconds /= 1000 }
+        let date = Date(timeIntervalSince1970: TimeInterval(seconds))
+        let calendar = Calendar.current
+        if calendar.isDateInToday(date) { return time.string(from: date) }
+        if calendar.isDateInYesterday(date) { return "אתמול" }
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: Date())).day ?? 999
+        if days < 7 { return weekday.string(from: date) }
+        return dayMonth.string(from: date)
+    }
+
+    static func dayLabel(from raw: Int64) -> String {
+        var seconds = raw
+        if seconds > 10_000_000_000 { seconds /= 1000 }
+        let date = Date(timeIntervalSince1970: TimeInterval(seconds))
+        let calendar = Calendar.current
+        if calendar.isDateInToday(date) { return "היום" }
+        if calendar.isDateInYesterday(date) { return "אתמול" }
+        return dayChip.string(from: date)
+    }
+
+    static func bubbleTime(from raw: Int64) -> String {
+        guard raw > 0 else { return "" }
+        var seconds = raw
+        if seconds > 10_000_000_000 { seconds /= 1000 }
+        return time.string(from: Date(timeIntervalSince1970: TimeInterval(seconds)))
+    }
+}
+
+struct WABubbleShape: Shape {
+    var fromMe: Bool
+    var endsGroup: Bool
+
+    func path(in rect: CGRect) -> Path {
+        let radius: CGFloat = 8
+        let tail: CGFloat = endsGroup ? 6 : 0
+        let bubble = fromMe
+            ? rect.inset(by: UIEdgeInsets(top: 0, left: 0, bottom: 0, right: tail))
+            : rect.inset(by: UIEdgeInsets(top: 0, left: tail, bottom: 0, right: 0))
+        var path = Path(roundedRect: bubble, cornerRadius: radius)
+        guard tail > 0 else { return path }
+        if fromMe {
+            path.move(to: CGPoint(x: bubble.maxX - 4, y: bubble.maxY - 12))
+            path.addLine(to: CGPoint(x: rect.maxX, y: bubble.maxY - 1))
+            path.addLine(to: CGPoint(x: bubble.maxX - 10, y: bubble.maxY - 1))
+        } else {
+            path.move(to: CGPoint(x: bubble.minX + 4, y: bubble.maxY - 12))
+            path.addLine(to: CGPoint(x: rect.minX, y: bubble.maxY - 1))
+            path.addLine(to: CGPoint(x: bubble.minX + 10, y: bubble.maxY - 1))
+        }
+        path.closeSubpath()
+        return path
+    }
 }
 
 enum UltraMotion {

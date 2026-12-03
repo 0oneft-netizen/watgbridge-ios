@@ -3,33 +3,29 @@ import SwiftUI
 struct ChatDateChip: View {
     let timestamp: Int64
 
-    private var date: Date {
-        let raw = timestamp > 10_000_000_000 ? timestamp / 1000 : timestamp
-        return Date(timeIntervalSince1970: TimeInterval(raw))
-    }
-
-    private var text: String {
-        let calendar = Calendar.current
-        if calendar.isDateInToday(date) {
-            return "היום"
-        }
-        if calendar.isDateInYesterday(date) {
-            return "אתמול"
-        }
-        return date.formatted(date: .abbreviated, time: .omitted)
-    }
-
     var body: some View {
-        Text(text)
-            .font(UltraType.meta)
-            .foregroundStyle(UltraPalette.secondary)
+        Text(UltraClock.dayLabel(from: timestamp))
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(UltraPalette.ink.opacity(0.8))
             .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background(UltraPalette.surface.opacity(0.94), in: Capsule())
-            .overlay {
-                Capsule().stroke(UltraPalette.hairline, lineWidth: 0.5)
-            }
+            .padding(.vertical, 5)
+            .background(UltraPalette.surface.opacity(0.92), in: Capsule())
+            .shadow(color: .black.opacity(0.05), radius: 1, y: 1)
             .padding(.vertical, 8)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+struct UnreadSeparatorPill: View {
+    var body: some View {
+        Text("הודעות שלא נקראו")
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(Color.white)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 5)
+            .background(UltraPalette.badgeGreen, in: Capsule())
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 6)
             .accessibilityAddTraits(.isHeader)
     }
 }

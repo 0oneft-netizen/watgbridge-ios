@@ -12,13 +12,29 @@ struct WhatsAppBridgeApp: App {
         WindowGroup {
             Group {
                 if access.checking {
-                    VStack(spacing: 18) {
-                        ProgressView("בודק התחברות…")
-                        if let error = access.error {
-                            Text(error).multilineTextAlignment(.center)
-                            Button("נסה שוב") { Task { await access.restore() } }.disabled(access.busy)
+                    ZStack {
+                        UltraPalette.welcome.ignoresSafeArea()
+                        VStack(spacing: 16) {
+                            Image(systemName: "bubble.left.and.bubble.right.fill")
+                                .font(.system(size: 42, weight: .semibold))
+                                .foregroundStyle(Color.white)
+                            Text("ULTRA-SAP")
+                                .font(.largeTitle.weight(.bold))
+                                .foregroundStyle(Color.white)
+                            ProgressView().tint(.white)
+                            Text("בודק התחברות…")
+                                .font(.subheadline)
+                                .foregroundStyle(Color.white.opacity(0.85))
+                            if let error = access.error {
+                                Text(error).multilineTextAlignment(.center).foregroundStyle(Color.white)
+                                Button("נסה שוב") { Task { await access.restore() } }.disabled(access.busy)
+                                    .buttonStyle(.borderedProminent)
+                                    .tint(.white)
+                                    .foregroundStyle(UltraPalette.welcome)
+                            }
                         }
-                    }.padding()
+                        .padding()
+                    }
                 } else if let user = access.user {
                     BusinessShellView()
                         .id(user.id)

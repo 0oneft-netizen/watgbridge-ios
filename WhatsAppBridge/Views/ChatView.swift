@@ -541,6 +541,19 @@ struct ChatView: View {
         }
     }
 
+    private var unreadStartIndex: Int? {
+        let target = max(0, conversation.unread)
+        guard target > 0, !messages.isEmpty else { return nil }
+        var remaining = target
+        for index in messages.indices.reversed() {
+            if !messages[index].fromMe {
+                remaining -= 1
+                if remaining == 0 { return index }
+            }
+        }
+        return nil
+    }
+
     private var messageList: some View {
         ScrollViewReader { proxy in
             ScrollView {
@@ -581,6 +594,10 @@ struct ChatView: View {
                             .frame(
                                 maxWidth: .infinity
                             )
+                        }
+
+                        if index == unreadStartIndex {
+                            UnreadSeparatorPill()
                         }
 
                         ProductionMessageBubble(

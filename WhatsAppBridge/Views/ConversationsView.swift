@@ -63,22 +63,9 @@ struct ConversationsView: View {
 
     var body: some View {
         let visibleConversations = sortedConversations
+        let pendingByRoute = pendingSends
         return NavigationStack {
             List {
-                filterBar
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(WhatsAppVisualDesign.background)
-                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 8, trailing: 16))
-                HStack {
-                    Text("\(visibleConversations.count) צ׳אטים")
-                    Spacer()
-                    Text("\(visibleConversations.reduce(0) { $0 + max(0, $1.unread) }) הודעות שלא נקראו")
-                }
-                .font(UltraType.meta)
-                .foregroundStyle(UltraPalette.secondary)
-                .listRowSeparator(.hidden)
-                .listRowBackground(WhatsAppVisualDesign.background)
-                .listRowInsets(EdgeInsets(top: 0, leading: 18, bottom: 6, trailing: 18))
                 if let snapshotDate {
                     HStack(spacing: 6) {
                         if isRefreshing { ProgressView().controlSize(.mini) }
@@ -137,20 +124,19 @@ struct ConversationsView: View {
                 NavigationLink {
                     ArchivedConversationsView()
                 } label: {
-                    HStack(spacing: 12) {
+                    HStack(spacing: 14) {
                         Image(systemName: "archivebox.fill")
-                            .font(.body.weight(.semibold))
+                            .font(.body)
                             .foregroundStyle(UltraPalette.accent)
-                            .frame(width: 36, height: 36)
-                            .background(UltraPalette.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        Text("צ׳אטים בארכיון")
-                            .font(UltraType.name)
+                            .frame(width: 52, height: 52)
+                        Text("בארכיון")
+                            .font(.body)
                             .foregroundStyle(UltraPalette.ink)
                         Spacer(minLength: 0)
                     }
-                    .padding(.vertical, 4)
                 }
-                .listRowBackground(WhatsAppVisualDesign.surface)
+                .listRowBackground(UltraPalette.surface)
+                .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] + 78 }
 
                 if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     CustomerSearchResults(query: searchText.trimmingCharacters(in: .whitespacesAndNewlines))
@@ -165,7 +151,8 @@ struct ConversationsView: View {
                         )
                     } label: {
                         ProductionConversationRow(
-                            conversation: conversation
+                            conversation: conversation,
+                            pending: pendingByRoute[(conversation.accountID ?? "default") + "|" + conversation.jid]
                         )
                     }
                     .contextMenu {
@@ -211,9 +198,10 @@ struct ConversationsView: View {
                             }
                         }
                     }
-                    .listRowBackground(conversation.unread > 0 ? UltraPalette.unreadWash : WhatsAppVisualDesign.surface)
-                    .listRowSeparatorTint(WhatsAppVisualDesign.border)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+                    .listRowBackground(UltraPalette.surface)
+                    .listRowSeparatorTint(UltraPalette.hairline)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 12))
+                    .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] + 76 }
                     .swipeActions(
                         edge: .leading,
                         allowsFullSwipe: false
@@ -317,6 +305,15 @@ struct ConversationsView: View {
             .listStyle(.plain)
             .modifier(WhatsAppListStyle())
             .navigationTitle("צ׳אטים")
+            .navigationBarTitleDisplayMode(.large)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                VStack(spacing: 0) {
+                    AccountSwitcherBar(sessions: sessions, selectedAccountID: $selectedAccountID)
+                    filterBar
+                    Divider().overlay(UltraPalette.hairline)
+                }
+                .background(UltraPalette.canvas)
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button { showNewChat = true } label: { Image(systemName: "square.and.pencil") }
@@ -358,7 +355,8 @@ struct ConversationsView: View {
             }
             .searchable(
                 text: $searchText,
-                prompt: "מילה בהודעה, שם או סוף מספר"
+                placement: .navigationBarDrawer(displayMode: .always),
+                prompt: "חיפוש"
             )
             .refreshable {
                 await loadConversations()
@@ -515,6 +513,16 @@ struct ConversationsView: View {
         }
     }
 
+    private var pendingSends: [String: UltraQueuedSend] {
+        var best: [String: UltraQueuedSend] = [:]
+        for item in sendQueue.items where item.state != "sent" && item.state != "cancelled" {
+            let key = item.account + "|" + item.chat
+            if let current = best[key], current.created >= item.created { continue }
+            best[key] = item
+        }
+        return best
+    }
+
     private var filterBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
@@ -524,46 +532,19 @@ struct ConversationsView: View {
                         withAnimation(UltraMotion.gentle) { chatFilter = filter }
                     } label: {
                         Text(filter.title)
-                            .font(UltraType.chip)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-                            .background(chatFilter == filter ? UltraPalette.accentDeep : UltraPalette.surface, in: Capsule())
-                            .foregroundStyle(chatFilter == filter ? Color.white : UltraPalette.secondary)
-                            .overlay {
-                                Capsule().stroke(chatFilter == filter ? Color.clear : UltraPalette.hairline, lineWidth: 1)
-                            }
+                            .font(.subheadline.weight(.medium))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(chatFilter == filter ? UltraPalette.accent.opacity(0.18) : UltraPalette.fill, in: Capsule())
+                            .foregroundStyle(chatFilter == filter ? UltraPalette.accentDeep : UltraPalette.secondary)
                     }
                     .buttonStyle(.plain)
                 }
-                Menu {
-                    Button("כל החשבונות") {
-                        UltraHaptic.selection()
-                        selectedAccountID = nil
-                    }
-                    ForEach(sessions.sessions.keys.sorted(), id: \.self) { id in
-                        Button(sessions.name(for: id)) {
-                            UltraHaptic.selection()
-                            selectedAccountID = id
-                        }
-                    }
-                } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "person.crop.circle")
-                            .font(.caption.weight(.semibold))
-                        Text(selectedAccountID.map { sessions.name(for: $0) } ?? "חשבונות")
-                        Image(systemName: "chevron.down").font(.caption2.weight(.bold))
-                    }
-                    .font(UltraType.chip)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(selectedAccountID == nil ? UltraPalette.surface : UltraPalette.accent.opacity(0.16), in: Capsule())
-                    .foregroundStyle(selectedAccountID == nil ? UltraPalette.secondary : UltraPalette.accent)
-                    .overlay {
-                        Capsule().stroke(selectedAccountID == nil ? UltraPalette.hairline : UltraPalette.accent.opacity(0.35), lineWidth: 1)
-                    }
-                }
             }
+            .padding(.horizontal, 12)
+            .padding(.bottom, 8)
         }
+        .background(UltraPalette.canvas)
     }
 
     @MainActor

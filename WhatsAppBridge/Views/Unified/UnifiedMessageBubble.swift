@@ -33,37 +33,11 @@ struct UnifiedMessageBubble: View {
     }
 
     private var timestamp: String {
-        let raw = message.createdAt
-
-        // Server timestamps may be seconds or milliseconds.
-        let seconds: TimeInterval
-
-        if raw > 10_000_000_000 {
-            seconds = TimeInterval(raw) / 1000.0
-        } else {
-            seconds = TimeInterval(raw)
-        }
-
-        guard seconds > 0 else {
-            return ""
-        }
-
-        let date = Date(
-            timeIntervalSince1970: seconds
-        )
-
-        return date.formatted(
-            date: .omitted,
-            time: .shortened
-        )
+        UltraClock.bubbleTime(from: message.createdAt)
     }
 
-    private var bubbleShape: UnevenRoundedRectangle {
-        WhatsAppVisualDesign.bubbleShape(
-            fromMe: message.fromMe,
-            beginsGroup: beginsGroup,
-            endsGroup: endsGroup
-        )
+    private var bubbleShape: WABubbleShape {
+        WABubbleShape(fromMe: message.fromMe, endsGroup: endsGroup)
     }
 
     var body: some View {
@@ -126,9 +100,10 @@ struct UnifiedMessageBubble: View {
                 }
             }
             .environment(\.layoutDirection, contentDirection)
-            .padding(.horizontal, 10)
-            .padding(.top, beginsGroup ? 8 : 4)
-            .padding(.bottom, endsGroup ? 6 : 3)
+            .padding(.leading, message.fromMe ? 8 : (endsGroup ? 12 : 8))
+            .padding(.trailing, message.fromMe ? (endsGroup ? 12 : 8) : 8)
+            .padding(.top, beginsGroup ? 6 : 3)
+            .padding(.bottom, endsGroup ? 5 : 3)
             .frame(
                 maxWidth: ChatDesign.bubbleMaxWidth,
                 alignment: .leading

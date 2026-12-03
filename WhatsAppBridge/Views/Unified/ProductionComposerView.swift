@@ -37,10 +37,9 @@ struct ProductionComposerView: View {
             ) {
                 Button(action: onAttachment) {
                     Image(systemName: "plus")
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(.system(size: 24, weight: .medium))
                         .foregroundStyle(UltraPalette.accent)
-                        .frame(width: 36, height: 36)
-                        .background(UltraPalette.accent.opacity(0.1), in: Circle())
+                        .frame(width: 32, height: 36)
                 }
                 .accessibilityLabel("צירוף")
 
@@ -73,8 +72,8 @@ struct ProductionComposerView: View {
                 }
                 .padding(.horizontal, 10)
                 .background(
-                    UltraPalette.canvas,
-                    in: RoundedRectangle(cornerRadius: UltraRadius.composer, style: .continuous)
+                    UltraPalette.surface,
+                    in: RoundedRectangle(cornerRadius: 22, style: .continuous)
                 )
                 .overlay {
                     RoundedRectangle(cornerRadius: UltraRadius.composer, style: .continuous)
@@ -107,7 +106,7 @@ struct ProductionComposerView: View {
             .animation(UltraMotion.snap, value: isSending)
             .animation(UltraMotion.snap, value: isRecording)
         }
-        .background(WhatsAppVisualDesign.surface)
+        .background(UltraPalette.composerBar)
         .overlay(alignment: .top) {
             Rectangle().fill(WhatsAppVisualDesign.border).frame(height: 0.5)
         }

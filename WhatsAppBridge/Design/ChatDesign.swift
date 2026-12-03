@@ -188,7 +188,7 @@ struct UnreadBadge: View {
             .foregroundStyle(Color.white)
             .padding(.horizontal, 7)
             .frame(minWidth: 22, minHeight: 22)
-            .background(UltraPalette.accentDeep, in: Capsule())
+            .background(UltraPalette.badgeGreen, in: Capsule())
             .accessibilityLabel("\(count) הודעות שלא נקראו")
         }
     }
