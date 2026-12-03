@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   reply:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - name: Verify quote previews and account isolation
