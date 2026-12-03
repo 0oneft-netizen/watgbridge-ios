@@ -80,8 +80,11 @@ struct BusinessShellView: View {
             RealtimeClient.shared.start()
             Task { await CustomerCRMDirectory.shared.refresh() }
         }
-        .tint(WhatsAppVisualDesign.accent)
-        .toolbarBackground(WhatsAppVisualDesign.surface, for: .tabBar)
+        .tint(UltraPalette.accent)
+        .toolbarBackground(UltraPalette.surface, for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
+        .onChange(of: selection) { _, _ in
+            UltraHaptic.selection()
+        }
     }
 }

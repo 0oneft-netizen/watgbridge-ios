@@ -33,26 +33,16 @@ struct ProductionComposerView: View {
 
             HStack(
                 alignment: .bottom,
-                spacing: 7
+                spacing: 8
             ) {
-                Button(
-                    action: onAttachment
-                ) {
+                Button(action: onAttachment) {
                     Image(systemName: "plus")
-                        .font(
-                            .system(
-                                size: 23,
-                                weight: .regular
-                            )
-                        )
-                        .foregroundStyle(
-                            WhatsAppVisualDesign.accent
-                        )
-                        .frame(
-                            width: 38,
-                            height: 44
-                        )
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(UltraPalette.accent)
+                        .frame(width: 36, height: 36)
+                        .background(UltraPalette.accent.opacity(0.1), in: Circle())
                 }
+                .accessibilityLabel("צירוף")
 
                 HStack(
                     alignment: .bottom,
@@ -66,84 +56,56 @@ struct ProductionComposerView: View {
                     .lineLimit(1...6)
                     .submitLabel(.send)
                     .onSubmit { if hasText { onSend() } }
-                    .font(.system(size: 17))
+                    .font(UltraType.bubble)
                     .focused($isFocused)
-                    .foregroundStyle(.primary)
-                    .padding(.leading, 3)
+                    .foregroundStyle(UltraPalette.ink)
+                    .padding(.leading, 4)
                     .padding(.vertical, 9)
 
-                    Button(
-                        action: onCamera
-                    ) {
-                        Image(
-                            systemName:
-                                "camera.fill"
-                        )
-                        .font(.system(size: 17))
-                        .foregroundStyle(
-                            WhatsAppVisualDesign.accent
-                        )
+                    Button(action: onCamera) {
+                        Image(systemName: "camera.fill")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(UltraPalette.accent)
                     }
                     .padding(.trailing, 2)
                     .padding(.bottom, 10)
+                    .accessibilityLabel("מצלמה")
                 }
                 .padding(.horizontal, 10)
                 .background(
-                    WhatsAppVisualDesign.background,
-                    in: RoundedRectangle(
-                        cornerRadius: 20,
-                        style: .continuous
-                    )
+                    UltraPalette.canvas,
+                    in: RoundedRectangle(cornerRadius: UltraRadius.composer, style: .continuous)
                 )
                 .overlay {
-                    RoundedRectangle(
-                        cornerRadius: 20,
-                        style: .continuous
-                    )
-                    .stroke(
-                        isFocused ? WhatsAppVisualDesign.brand : WhatsAppVisualDesign.border,
-                        lineWidth: 1
-                    )
+                    RoundedRectangle(cornerRadius: UltraRadius.composer, style: .continuous)
+                        .stroke(isFocused ? UltraPalette.accent : UltraPalette.hairline, lineWidth: isFocused ? 1.4 : 1)
                 }
 
                 Button {
+                    UltraHaptic.selection()
                     if isRecording { onVoice() } else if hasText { onSend() } else { onVoice() }
                 } label: {
                     ZStack {
                         Circle()
-                            .fill(isRecording ? Color.red : WhatsAppVisualDesign.brand)
-
-                        Image(
-                            systemName:
-                                isRecording ? "stop.fill" : hasText
-                                ? "arrow.up"
-                                : "mic.fill"
-                        )
-                        .font(
-                            .system(
-                                size: 17,
-                                weight: .semibold
-                            )
-                        )
-                        .foregroundStyle(.white)
+                            .fill(isRecording ? UltraPalette.danger : UltraPalette.accentDeep)
+                        Image(systemName: isRecording ? "stop.fill" : hasText ? "arrow.up" : "mic.fill")
+                            .font(.system(size: 17, weight: .bold))
+                            .foregroundStyle(Color.white)
+                            .contentTransition(.symbolEffect(.replace))
                     }
-                    .frame(
-                        width: 42,
-                        height: 42
-                    )
+                    .frame(width: 42, height: 42)
+                    .scaleEffect(isSending ? 0.9 : 1)
                 }
                 .buttonStyle(.plain)
                 .disabled(isSending)
-                .accessibilityLabel(hasText ? "שליחת הודעה" : "התחלה או סיום הקלטה")
-
+                .accessibilityLabel(isRecording ? "סיום הקלטה" : hasText ? "שליחת הודעה" : "התחלת הקלטה")
             }
-            .padding(.horizontal, 12)
-            .padding(.top, 6)
-            .padding(.bottom, 6)
-            .animation(
-                .easeInOut(duration: 0.15),
-                value: hasText
-            )
+            .padding(.horizontal, 10)
+            .padding(.top, 8)
+            .padding(.bottom, 8)
+            .animation(UltraMotion.snap, value: hasText)
+            .animation(UltraMotion.snap, value: isSending)
+            .animation(UltraMotion.snap, value: isRecording)
         }
         .background(WhatsAppVisualDesign.surface)
         .overlay(alignment: .top) {
@@ -155,52 +117,27 @@ struct ProductionComposerView: View {
         _ message: Message
     ) -> some View {
         HStack(spacing: 8) {
-            RoundedRectangle(
-                cornerRadius: 2
-            )
-            .fill(WhatsAppVisualDesign.accent)
-            .frame(width: 3)
-
-            VStack(
-                alignment: .leading,
-                spacing: 2
-            ) {
-                Text(
-                    message.fromMe
-                    ? "You"
-                    : "Reply"
-                )
-                .font(
-                    .caption
-                        .weight(.semibold)
-                )
-                .foregroundStyle(
-                    WhatsAppVisualDesign.accent
-                )
-
-                Text(
-                    message.text.isEmpty
-                    ? message.type
-                    : message.text
-                )
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
+            RoundedRectangle(cornerRadius: 2)
+                .fill(UltraPalette.accent)
+                .frame(width: 3)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(message.fromMe ? "הודעה שלך" : "תגובה")
+                    .font(UltraType.meta)
+                    .foregroundStyle(UltraPalette.accent)
+                Text(message.text.isEmpty ? message.type : message.text)
+                    .font(UltraType.preview)
+                    .foregroundStyle(UltraPalette.secondary)
+                    .lineLimit(1)
             }
-
-            Spacer()
-
-            Button(
-                action: onCancelReply
-            ) {
-                Image(
-                    systemName:
-                        "xmark.circle.fill"
-                )
-                .foregroundStyle(.secondary)
+            Spacer(minLength: 0)
+            Button(action: onCancelReply) {
+                Image(systemName: "xmark.circle.fill")
+                    .foregroundStyle(UltraPalette.muted)
             }
+            .accessibilityLabel("ביטול תגובה")
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(UltraPalette.fill.opacity(0.55))
     }
 }

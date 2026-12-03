@@ -228,16 +228,16 @@ struct SettingsView: View {
             }.count
 
         if values.isEmpty {
-            return "No linked accounts"
+            return "אין חשבונות מחוברים"
         }
 
         if connected == values.count {
             return values.count == 1
-                ? "1 connected account"
-                : "\(values.count) connected accounts"
+                ? "חשבון אחד מחובר"
+                : "\(values.count) חשבונות מחוברים"
         }
 
-        return "\(connected) of \(values.count) connected"
+        return "\(connected) מתוך \(values.count) מחוברים"
     }
 
     @ViewBuilder

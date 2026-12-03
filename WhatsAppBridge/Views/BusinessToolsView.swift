@@ -10,7 +10,7 @@ struct BusinessToolsView: View {
                         WhatsAppAccountsView()
                     } label: {
                         Label(
-                            "WhatsApp Accounts",
+                            "חשבונות WhatsApp",
                             systemImage:
                                 "qrcode"
                         )
@@ -33,12 +33,12 @@ struct BusinessToolsView: View {
                     NavigationLink { UltraMediaLibrary() } label: { Label("גלריה מכל המספרים", systemImage: "photo.on.rectangle") }
                     NavigationLink { UltraOutboxView() } label: { Label("תור שליחה ובדיקת מצב", systemImage: "tray.and.arrow.up") }
                 }
-                Section("Messaging") {
+                Section("הודעות") {
                     NavigationLink {
                         QuickRepliesView()
                     } label: {
                         Label(
-                            "Quick Replies",
+                            "תשובות מהירות",
                             systemImage:
                                 "text.bubble.fill"
                         )
@@ -48,7 +48,7 @@ struct BusinessToolsView: View {
                         GreetingMessageView()
                     } label: {
                         Label(
-                            "Greeting Message",
+                            "הודעת פתיחה",
                             systemImage:
                                 "hand.wave.fill"
                         )
@@ -58,59 +58,58 @@ struct BusinessToolsView: View {
                         AwayMessageView()
                     } label: {
                         Label(
-                            "Away Message",
+                            "הודעת היעדרות",
                             systemImage:
                                 "moon.fill"
                         )
                     }
                 }
 
-                Section("Customers") {
+                Section("לקוחות") {
                     NavigationLink { UltraCustomerMatchesView() } label: { Label("חפש לקוח בכל החשבונות", systemImage: "magnifyingglass") }
                     NavigationLink {
                         CustomersView()
                     } label: {
                         Label(
-                            "Customer Management",
+                            "ניהול לקוחות",
                             systemImage:
                                 "person.2.fill"
                         )
                     }
                 }
 
-                Section("Selling") {
+                Section("מכירה") {
                     NavigationLink {
                         CatalogView()
                     } label: {
                         Label(
-                            "Catalog",
+                            "קטלוג",
                             systemImage:
                                 "bag.fill"
                         )
                     }
                 }
 
-                Section("Coming Next") {
+                Section("בהמשך") {
                     Label(
-                        "Business Profile",
+                        "פרופיל עסקי",
                         systemImage: "storefront"
                     )
 
                     Label(
-                        "Statistics",
+                        "סטטיסטיקה",
                         systemImage: "chart.bar.fill"
                     )
 
                     Label(
-                        "Customer Lists",
+                        "רשימות לקוחות",
                         systemImage:
                             "person.3.sequence.fill"
                     )
                 }
             }
-            .navigationTitle(
-                "Business Tools"
-            )
+            .modifier(WhatsAppListStyle())
+            .navigationTitle("כלים")
         }
     }
 }

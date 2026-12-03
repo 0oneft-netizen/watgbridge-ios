@@ -7,35 +7,16 @@ struct ConnectionStatusBanner: View {
     var body: some View {
         if !connected {
             HStack(spacing: 8) {
-                Image(
-                    systemName:
-                        "wifi.slash"
-                )
-
-                Text(
-                    text
-                    ?? "Connection unavailable"
-                )
-                .font(
-                    .caption.weight(
-                        .semibold
-                    )
-                )
-
-                Spacer()
+                Image(systemName: "wifi.slash")
+                Text(text ?? "אין חיבור")
+                    .font(UltraType.meta)
+                Spacer(minLength: 0)
             }
-            .foregroundStyle(
-                .primary
-            )
-            .padding(
-                .horizontal,
-                14
-            )
+            .foregroundStyle(UltraPalette.warning)
+            .padding(.horizontal, 14)
             .frame(height: 36)
-            .background(
-                Color.orange
-                    .opacity(0.15)
-            )
+            .background(UltraPalette.warning.opacity(0.14))
+            .accessibilityElement(children: .combine)
         }
     }
 }

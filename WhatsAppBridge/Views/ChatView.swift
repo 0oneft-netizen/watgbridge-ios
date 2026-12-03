@@ -56,6 +56,7 @@ struct ChatView: View {
     @State private var messages: [Message] = []
     @State private var isNearBottom = true
     @State private var showNewMessages = false
+    @State private var unseenBelow = 0
     @State private var chatContentBottom: CGFloat = 0
     @State private var chatViewportBottom: CGFloat = 0
     @State private var showMediaPreview = false
@@ -144,10 +145,9 @@ struct ChatView: View {
                         .lineLimit(1)
 
                         Text(sessions.name(for: conversation.accountID))
-                            .font(.caption2)
-                            .foregroundStyle(
-                                .secondary
-                            )
+                            .font(UltraType.meta)
+                            .foregroundStyle(UltraPalette.accent)
+                            .lineLimit(1)
                     }
                 }
             }
@@ -366,8 +366,11 @@ struct ChatView: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             if let networkNotice, !messages.isEmpty {
                 Label(networkNotice, systemImage: "wifi.exclamationmark")
-                    .font(.caption).foregroundStyle(.secondary).padding(8)
-                    .frame(maxWidth: .infinity).background(.ultraThinMaterial)
+                    .font(UltraType.meta)
+                    .foregroundStyle(UltraPalette.warning)
+                    .padding(8)
+                    .frame(maxWidth: .infinity)
+                    .background(UltraPalette.warning.opacity(0.14))
             }
         }
         .task {
@@ -520,17 +523,13 @@ struct ChatView: View {
         if isLoading &&
             messages.isEmpty {
 
-            ProgressView()
-                .frame(
-                    maxWidth: .infinity,
-                    maxHeight: .infinity
-                )
+            ChatLoadingView()
 
         } else if let errorMessage,
                   messages.isEmpty {
 
             ContentUnavailableView(
-                "Couldn't Load Messages",
+                "לא ניתן לטעון את ההודעות",
                 systemImage:
                     "wifi.exclamationmark",
                 description:
@@ -684,9 +683,7 @@ struct ChatView: View {
 
                 updateChatBottomState()
             }
-            .onChange(
-                of: messages.last?.id
-            ) {
+            .onChange(of: messages.last?.id) { previous, _ in
                 if focusedContext {
                     if let target = messages.first(where: { $0.messageID == focusMessageID }) {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { proxy.scrollTo(target.id, anchor: .center) }
@@ -698,7 +695,7 @@ struct ChatView: View {
                 }
 
                 if isNearBottom {
-                    withAnimation(.easeOut(duration: 0.18)) {
+                    withAnimation(UltraMotion.quick) {
                         proxy.scrollTo(
                             last.id,
                             anchor: .bottom
@@ -706,60 +703,28 @@ struct ChatView: View {
                     }
 
                     showNewMessages = false
+                    unseenBelow = 0
                 } else {
                     showNewMessages = true
+                    if previous != nil {
+                        unseenBelow += 1
+                    }
                 }
             }
             .overlay(alignment: .bottom) {
-                if showNewMessages {
-                    Button {
+                if !focusedContext && !isNearBottom && !messages.isEmpty {
+                    SmartJumpToLatestButton(unseen: unseenBelow) {
+                        UltraHaptic.selection()
                         isNearBottom = true
                         showNewMessages = false
-
+                        unseenBelow = 0
                         if let last = messages.last {
-                            withAnimation(
-                                .easeOut(duration: 0.22)
-                            ) {
-                                proxy.scrollTo(
-                                    last.id,
-                                    anchor: .bottom
-                                )
+                            withAnimation(UltraMotion.quick) {
+                                proxy.scrollTo(last.id, anchor: .bottom)
                             }
                         }
-                    } label: {
-                        HStack(spacing: 7) {
-                            Image(
-                                systemName:
-                                    "arrow.down"
-                            )
-
-                            Text("הודעות חדשות")
-                                .font(
-                                    .system(
-                                        size: 14,
-                                        weight: .semibold
-                                    )
-                                )
-                        }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 9)
-                        .background(.regularMaterial)
-                        .clipShape(
-                            Capsule()
-                        )
-                        .shadow(
-                            radius: 8,
-                            y: 3
-                        )
                     }
-                    .buttonStyle(.plain)
                     .padding(.bottom, 12)
-                    .transition(
-                        .move(edge: .bottom)
-                        .combined(
-                            with: .opacity
-                        )
-                    )
                     .zIndex(10)
                 }
             }
@@ -829,71 +794,67 @@ struct ChatView: View {
             )
         }
         .confirmationDialog(
-            "Attach",
+            "צירוף",
             isPresented:
                 $showAttachmentMenu,
             titleVisibility: .hidden
         ) {
-            Button("Photos & Videos") {
+            Button("תמונות וסרטונים") {
                 showPhotos = true
             }
 
-            Button("Camera") {
+            Button("מצלמה") {
                 showCamera = true
             }
 
-            Button("Document") {
+            Button("מסמך") {
                 showFiles = true
             }
 
             Button(
-                "Cancel",
+                "ביטול",
                 role: .cancel
             ) {}
         }
     }
 
     private var recordingBar: some View {
-        HStack {
+        HStack(spacing: 10) {
             Circle()
-                .fill(.red)
-                .frame(
-                    width: 9,
-                    height: 9
-                )
-
-            Text(
-                recorder.elapsed,
-                format:
-                    .number.precision(
-                        .fractionLength(1)
-                    )
-            )
-
-            VStack(
-                alignment: .leading,
-                spacing: 2
-            ) {
-                Text("Recording voice message")
-                    .font(.subheadline.weight(.medium))
-
-                Text("Tap the microphone again to send")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                .fill(UltraPalette.danger)
+                .frame(width: 9, height: 9)
+            Text(recorder.elapsed, format: .number.precision(.fractionLength(1)))
+                .font(UltraType.name)
+                .monospacedDigit()
+                .foregroundStyle(UltraPalette.danger)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("מקליט הודעה קולית")
+                    .font(UltraType.preview.weight(.semibold))
+                Text("הקש שוב על המיקרופון לשליחה")
+                    .font(UltraType.meta)
+                    .foregroundStyle(UltraPalette.secondary)
             }
-
-            Spacer()
-
+            Spacer(minLength: 8)
+            HStack(alignment: .center, spacing: 2) {
+                ForEach([0.4, 0.7, 1.0, 0.55, 0.85, 0.45], id: \.self) { height in
+                    Capsule()
+                        .fill(UltraPalette.danger.opacity(0.85))
+                        .frame(width: 3, height: CGFloat(height * 16.0))
+                }
+            }
+            .accessibilityHidden(true)
             Button {
                 recorder.cancel()
             } label: {
                 Image(systemName: "trash")
-                    .font(.headline)
+                    .font(.body.weight(.semibold))
             }
-            .foregroundStyle(.red)
+            .foregroundStyle(UltraPalette.danger)
+            .accessibilityLabel("ביטול הקלטה")
         }
-        .padding(.horizontal)
-        .padding(.top, 8)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(UltraPalette.danger.opacity(0.08))
     }
 
     private var micButton: some View {
@@ -1525,10 +1486,9 @@ struct ChatView: View {
             isNearBottom = nearBottom
         }
 
-        if nearBottom && showNewMessages {
-            withAnimation(.easeOut(duration: 0.15)) {
-                showNewMessages = false
-            }
+        if nearBottom && (showNewMessages || unseenBelow > 0) {
+            showNewMessages = false
+            unseenBelow = 0
         }
     }
 
@@ -1543,6 +1503,7 @@ struct ChatView: View {
 
         isNearBottom = true
         showNewMessages = false
+        unseenBelow = 0
 
         DispatchQueue.main
             .asyncAfter(

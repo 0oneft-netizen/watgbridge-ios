@@ -21,11 +21,14 @@ struct CustomerProfileSummary: View {
                 width: 108,
                 height: 108
             )
+            .clipShape(Circle())
+            .overlay {
+                Circle().stroke(UltraPalette.hairline, lineWidth: 1)
+            }
 
             Text(customerName)
-                .font(
-                    .title2.bold()
-                )
+                .font(.title2.weight(.bold))
+                .multilineTextAlignment(.center)
 
             if !customerPhone.isEmpty {
                 Text(customerPhone)
@@ -51,7 +54,7 @@ struct CustomerProfileSummary: View {
                             messages
                         )
                         .count,
-                    "Media"
+                    "מדיה"
                 )
 
                 metric(
@@ -60,7 +63,7 @@ struct CustomerProfileSummary: View {
                             messages
                         )
                         .count,
-                    "Docs"
+                    "מסמכים"
                 )
 
                 metric(
@@ -70,7 +73,7 @@ struct CustomerProfileSummary: View {
                                 messages
                         )
                         .count,
-                    "Links"
+                    "קישורים"
                 )
             }
         }
@@ -111,17 +114,13 @@ struct CustomerProfileSummary: View {
 
         VStack(spacing: 2) {
             Text("\(value)")
-                .font(
-                    .headline
-                )
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(UltraPalette.ink)
+                .monospacedDigit()
 
             Text(title)
-                .font(
-                    .caption
-                )
-                .foregroundStyle(
-                    .secondary
-                )
+                .font(UltraType.meta)
+                .foregroundStyle(UltraPalette.secondary)
         }
         .frame(
             maxWidth:

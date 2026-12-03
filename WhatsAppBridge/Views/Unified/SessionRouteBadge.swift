@@ -14,9 +14,6 @@ struct SessionRouteBadge: View {
         .foregroundStyle(.secondary)
         .padding(.horizontal, 7)
         .padding(.vertical, 3)
-        .background(
-            .thinMaterial,
-            in: Capsule()
-        )
+        .background(UltraPalette.fill, in: Capsule())
     }
 }

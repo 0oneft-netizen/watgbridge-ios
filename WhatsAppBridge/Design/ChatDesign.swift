@@ -25,6 +25,18 @@ enum ChatDesign {
 
     static let accent =
         AppVisualDesign.accent
+
+    static func bubbleShape(
+        fromMe: Bool,
+        beginsGroup: Bool = true,
+        endsGroup: Bool = true
+    ) -> UnevenRoundedRectangle {
+        WhatsAppVisualDesign.bubbleShape(
+            fromMe: fromMe,
+            beginsGroup: beginsGroup,
+            endsGroup: endsGroup
+        )
+    }
 }
 
 struct ChatBubbleShape: Shape {
@@ -75,12 +87,12 @@ struct MessageStatusIcon: View {
             case .sending:
                 Image(systemName: "clock")
                     .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(Color.secondary)
+                    .foregroundStyle(UltraPalette.muted)
 
             case .failed:
-                Image(systemName: "exclamationmark.circle")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(Color.secondary)
+                Image(systemName: "exclamationmark.circle.fill")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(UltraPalette.danger)
 
             case .sent:
                 checkmarks(count: 1, isRead: false)
@@ -101,22 +113,22 @@ struct MessageStatusIcon: View {
     ) -> some View {
         HStack(spacing: -3) {
             Image(systemName: "checkmark")
-                .font(.system(size: 10, weight: .semibold))
+                .font(.system(size: 11, weight: .bold))
 
             if count > 1 {
                 Image(systemName: "checkmark")
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.system(size: 11, weight: .bold))
             }
         }
         .foregroundStyle(
             isRead
-                ? Color.blue
-                : Color.secondary
+                ? UltraPalette.readReceipt
+                : UltraPalette.muted
         )
         .accessibilityLabel(
             isRead
-                ? "Read"
-                : (count > 1 ? "Delivered" : "Sent")
+                ? "נקראה"
+                : (count > 1 ? "נמסרה" : "נשלחה")
         )
     }
 }
@@ -127,21 +139,10 @@ struct ChatDatePill: View {
     var body: some View {
         Text(text)
             .font(.caption2.weight(.semibold))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(UltraPalette.secondary)
             .padding(.horizontal, 11)
             .padding(.vertical, 6)
-            .background(.regularMaterial)
-            .clipShape(
-                RoundedRectangle(
-                    cornerRadius: 8,
-                    style: .continuous
-                )
-            )
-            .shadow(
-                color: .black.opacity(0.05),
-                radius: 1,
-                y: 1
-            )
+            .background(UltraPalette.surface, in: Capsule())
     }
 }
 
@@ -184,11 +185,11 @@ struct UnreadBadge: View {
                 : "\(count)"
             )
             .font(.caption2.bold())
-            .foregroundStyle(.white)
-            .padding(.horizontal, 6)
-            .frame(minWidth: 20, minHeight: 20)
-            .background(ChatDesign.accent)
-            .clipShape(Capsule())
+            .foregroundStyle(Color.white)
+            .padding(.horizontal, 7)
+            .frame(minWidth: 22, minHeight: 22)
+            .background(UltraPalette.accentDeep, in: Capsule())
+            .accessibilityLabel("\(count) הודעות שלא נקראו")
         }
     }
 }

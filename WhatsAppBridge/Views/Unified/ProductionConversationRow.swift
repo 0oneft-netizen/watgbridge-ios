@@ -9,6 +9,7 @@ struct ProductionConversationRow: View {
     private var title: String { IsraeliPhonePresentation.copyValue(customerCRM.name(for: conversation)) }
     private var hasUnread: Bool { conversation.unread > 0 }
     private var draft: String { drafts.text(accountID: conversation.accountID ?? "default", chatJID: conversation.jid).trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var showsAccount: Bool { sessions.sessions.count > 1 }
     private var pending: UltraQueuedSend? {
         queue.items.filter { $0.account == (conversation.accountID ?? "default") && $0.chat == conversation.jid && $0.state != "sent" && $0.state != "cancelled" }.max { $0.created < $1.created }
     }
@@ -21,53 +22,87 @@ struct ProductionConversationRow: View {
         }
     }
     var body: some View {
-        HStack(alignment: .center, spacing: 13) {
+        HStack(alignment: .center, spacing: 12) {
             avatar
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(title).font(.system(size: 17, weight: hasUnread ? .semibold : .medium)).lineLimit(1)
+                    Text(title)
+                        .font(hasUnread ? UltraType.nameUnread : UltraType.name)
+                        .foregroundStyle(UltraPalette.ink)
+                        .lineLimit(1)
                     Spacer(minLength: 4)
                     if conversation.lastMessageAt > 0 {
-                        Text(timeText).font(.caption).monospacedDigit()
-                            .foregroundStyle(hasUnread ? WhatsAppVisualDesign.accent : Color.secondary)
+                        Text(timeText)
+                            .font(UltraType.time)
+                            .monospacedDigit()
+                            .foregroundStyle(hasUnread ? UltraPalette.accent : UltraPalette.muted)
                     }
                 }
-                HStack(spacing: 5) {
-                    SessionMiniBadge(name: sessions.name(for: conversation.accountID))
-                    if conversation.pinned == true { Image(systemName: "pin.fill").font(.caption2).foregroundStyle(.secondary) }
-                    if conversation.muted == true { Image(systemName: "speaker.slash.fill").font(.caption2).foregroundStyle(.secondary) }
-                    Spacer(minLength: 0)
-                }
-                HStack(alignment: .top, spacing: 8) {
-                    if !draft.isEmpty {
-                        (Text("טיוטה: ").foregroundColor(.orange) + Text(draft).foregroundColor(.secondary))
-                            .font(.subheadline).lineLimit(1)
-                    } else {
-                        Text(conversation.preview).font(.subheadline)
-                            .foregroundStyle(hasUnread ? Color.primary.opacity(0.85) : Color.secondary).lineLimit(1)
+                HStack(alignment: .center, spacing: 6) {
+                    previewLine
+                    Spacer(minLength: 8)
+                    if conversation.pinned == true {
+                        Image(systemName: "pin.fill")
+                            .font(.caption2)
+                            .foregroundStyle(UltraPalette.accent)
+                            .accessibilityLabel("נעוץ")
                     }
-                    Spacer(minLength: 0)
+                    if conversation.muted == true {
+                        Image(systemName: "speaker.slash.fill")
+                            .font(.caption2)
+                            .foregroundStyle(UltraPalette.muted)
+                            .accessibilityLabel("מושתק")
+                    }
                     UnreadBadge(count: conversation.unread)
                 }
-                if let pending {
-                    Label(pendingTitle(pending.state), systemImage: ["failed", "uncertain"].contains(pending.state) ? "exclamationmark.circle" : "clock")
-                        .font(.caption2).foregroundStyle(["failed", "uncertain"].contains(pending.state) ? Color.orange : Color.secondary)
-                        .lineLimit(1)
+                if showsAccount || pending != nil {
+                    HStack(spacing: 6) {
+                        if showsAccount {
+                            SessionMiniBadge(name: sessions.name(for: conversation.accountID))
+                        }
+                        if let pending {
+                            Label(pendingTitle(pending.state), systemImage: ["failed", "uncertain"].contains(pending.state) ? "exclamationmark.circle.fill" : "clock")
+                                .font(UltraType.meta)
+                                .foregroundStyle(["failed", "uncertain"].contains(pending.state) ? UltraPalette.warning : UltraPalette.muted)
+                                .lineLimit(1)
+                        }
+                    }
                 }
-            }.frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 10).contentShape(Rectangle())
+        .padding(.vertical, 8)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
+    private var previewLine: some View {
+        HStack(spacing: 5) {
+            if draft.isEmpty, let symbol = InboxPreviewSymbol.systemImage(for: conversation.preview) {
+                Image(systemName: symbol)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(hasUnread ? UltraPalette.accent : UltraPalette.muted)
+            }
+            Group {
+                if !draft.isEmpty {
+                    (Text("טיוטה: ").foregroundColor(UltraPalette.warning) + Text(draft).foregroundColor(UltraPalette.secondary))
+                } else {
+                    Text(conversation.preview)
+                        .foregroundStyle(hasUnread ? UltraPalette.ink.opacity(0.88) : UltraPalette.secondary)
+                }
+            }
+            .font(UltraType.preview)
+            .lineLimit(1)
+        }
+    }
+
     private var avatar: some View {
-        CustomerAvatarView(jid: conversation.jid, accountID: conversation.accountID, size: 58)
-        .frame(
-            width: 58,
-            height: 58
-        )
-        .clipShape(Circle())
-        .overlay(Circle().stroke(WhatsAppVisualDesign.border, lineWidth: 1))
+        CustomerAvatarView(jid: conversation.jid, accountID: conversation.accountID, size: 54)
+            .frame(width: 54, height: 54)
+            .clipShape(Circle())
+            .overlay {
+                Circle().stroke(hasUnread ? UltraPalette.accent : UltraPalette.hairline, lineWidth: hasUnread ? 1.5 : 0.5)
+            }
     }
 
     private var timeText: String {

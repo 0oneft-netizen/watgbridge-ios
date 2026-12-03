@@ -71,13 +71,13 @@ struct SessionsManagementView: View {
                             alignment: .leading,
                             spacing: 2
                         ) {
-                            Text("Link WhatsApp Account")
+                            Text("חיבור חשבון WhatsApp")
                                 .font(
                                     .body.weight(.semibold)
                                 )
 
                             Text(
-                                "Regular or Business"
+                                "רגיל או עסקי"
                             )
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -87,15 +87,15 @@ struct SessionsManagementView: View {
                 }
             }
 
-            Section("Linked Accounts") {
+            Section("חשבונות מחוברים") {
                 if directory.sessions.isEmpty {
                     ContentUnavailableView(
-                        "No linked accounts",
+                        "אין חשבונות מחוברים",
                         systemImage:
                             "iphone.slash",
                         description:
                             Text(
-                                "Connect a WhatsApp account to start."
+                                "חברו חשבון WhatsApp כדי להתחיל."
                             )
                     )
                 } else {
@@ -144,7 +144,7 @@ struct SessionsManagementView: View {
                                     pendingDelete = session
                                 } label: {
                                     Label(
-                                        "Delete Session",
+                                        "מחיקת חשבון",
                                         systemImage: "trash"
                                     )
                                 }
@@ -154,6 +154,7 @@ struct SessionsManagementView: View {
                 }
             }
         }
+        .modifier(WhatsAppListStyle())
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink { SessionNetworkDirectoryView() } label: {
@@ -161,7 +162,7 @@ struct SessionsManagementView: View {
                 }.accessibilityLabel("חיבור ו־IP לסשנים")
             }
         }
-        .navigationTitle("WhatsApp Accounts")
+        .navigationTitle("חשבונות WhatsApp")
         .navigationBarTitleDisplayMode(.large)
         .task {
             await directory.refresh()
@@ -170,7 +171,7 @@ struct SessionsManagementView: View {
             await directory.refresh()
         }
         .confirmationDialog(
-            "Delete this session?",
+            "למחוק את החשבון?",
             isPresented:
                 Binding(
                     get: {
@@ -187,7 +188,7 @@ struct SessionsManagementView: View {
             if let session = pendingDelete,
                session.id != "default" {
                 Button(
-                    "Delete Session and Local History",
+                    "מחיקת החשבון וההיסטוריה במכשיר",
                     role: .destructive
                 ) {
                     Task {
@@ -197,7 +198,7 @@ struct SessionsManagementView: View {
             }
 
             Button(
-                "Cancel",
+                "ביטול",
                 role: .cancel
             ) {
                 pendingDelete = nil
@@ -205,7 +206,7 @@ struct SessionsManagementView: View {
         } message: {
             if let session = pendingDelete {
                 Text(
-                    "This removes \(session.effectiveName) and its local history from this app. Other WhatsApp sessions are not affected."
+                    "הפעולה מסירה את \(session.effectiveName) ואת ההיסטוריה השמורה שלו מהאפליקציה. שאר חשבונות WhatsApp לא יושפעו."
                 )
             }
         }

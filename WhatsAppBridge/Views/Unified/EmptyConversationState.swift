@@ -6,36 +6,20 @@ struct EmptyConversationState: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            Image(
-                systemName:
-                    "message.fill"
-            )
-            .font(
-                .system(size: 36)
-            )
-            .foregroundStyle(
-                AppVisualDesign.accent
-            )
-
+            Image(systemName: "message.fill")
+                .font(.system(size: 28, weight: .semibold))
+                .foregroundStyle(UltraPalette.accent)
+                .frame(width: 64, height: 64)
+                .background(UltraPalette.accent.opacity(0.12), in: Circle())
             Text(title)
-                .font(
-                    .headline
-                )
-
+                .font(UltraType.section)
+                .multilineTextAlignment(.center)
             Text(subtitle)
-                .font(
-                    .subheadline
-                )
-                .foregroundStyle(
-                    .secondary
-                )
-                .multilineTextAlignment(
-                    .center
-                )
+                .font(UltraType.preview)
+                .foregroundStyle(UltraPalette.secondary)
+                .multilineTextAlignment(.center)
         }
-        .padding(30)
-        .frame(
-            maxWidth: 360
-        )
+        .padding(28)
+        .frame(maxWidth: 360)
     }
 }

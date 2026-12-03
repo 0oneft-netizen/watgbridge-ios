@@ -13,8 +13,10 @@ struct CustomerAvatarView: View {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
                 ZStack {
-                    Color.secondary.opacity(0.12)
-                    Image(systemName: "person.fill").font(.system(size: size * 0.42)).foregroundStyle(.secondary)
+                    UltraPalette.fill
+                    Image(systemName: "person.fill")
+                        .font(.system(size: size * 0.4, weight: .medium))
+                        .foregroundStyle(UltraPalette.accent.opacity(0.8))
                 }
             }
         }
