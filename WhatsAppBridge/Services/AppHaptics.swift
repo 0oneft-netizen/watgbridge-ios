@@ -2,29 +2,27 @@ import UIKit
 
 enum AppHaptics {
     static func light() {
-        UIImpactFeedbackGenerator(
-            style: .light
-        ).impactOccurred()
+        guard AppSettings.haptics else { return }
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
     }
 
     static func medium() {
-        UIImpactFeedbackGenerator(
-            style: .medium
-        ).impactOccurred()
+        guard AppSettings.haptics else { return }
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
     }
 
     static func selection() {
-        UISelectionFeedbackGenerator()
-            .selectionChanged()
+        guard AppSettings.haptics else { return }
+        UISelectionFeedbackGenerator().selectionChanged()
     }
 
     static func success() {
-        UINotificationFeedbackGenerator()
-            .notificationOccurred(.success)
+        guard AppSettings.haptics else { return }
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 
     static func error() {
-        UINotificationFeedbackGenerator()
-            .notificationOccurred(.error)
+        guard AppSettings.haptics else { return }
+        UINotificationFeedbackGenerator().notificationOccurred(.error)
     }
 }

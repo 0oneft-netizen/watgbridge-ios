@@ -63,45 +63,82 @@ struct ConversationsView: View {
 
     var body: some View {
         let visibleConversations = sortedConversations
+        let pendingByRoute = pendingSends
+        let firstPinned = visibleConversations.first { $0.pinned == true }?.compositeID
+        let firstOpen = visibleConversations.first { $0.pinned != true }?.compositeID
         return NavigationStack {
             List {
-                filterBar
-                    .listRowSeparator(.hidden)
-                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 10, trailing: 16))
-                HStack {
-                    Text("\(visibleConversations.count) צ׳אטים")
-                    Spacer()
-                    Text("\(visibleConversations.reduce(0) { $0 + max(0, $1.unread) }) הודעות שלא נקראו")
-                }.font(.caption).foregroundStyle(.secondary)
-                    .listRowSeparator(.hidden).listRowInsets(EdgeInsets(top: 0, leading: 18, bottom: 8, trailing: 18))
                 if let snapshotDate {
                     HStack(spacing: 6) {
                         if isRefreshing { ProgressView().controlSize(.mini) }
                         Text(loadError == nil ? "עודכן " + snapshotDate.formatted(date: .omitted, time: .shortened) : "מוצג העותק ששמור באייפון")
-                    }.font(.caption2).foregroundStyle(.secondary).listRowSeparator(.hidden)
+                    }
+                    .font(UltraType.meta)
+                    .foregroundStyle(UltraPalette.muted)
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(WhatsAppVisualDesign.background)
                 }
                 if let loadError {
                     Button { Task { await loadConversations() } } label: {
-                        Label(loadError + " · נסה שוב", systemImage: "wifi.exclamationmark")
-                            .font(.caption).foregroundStyle(.secondary)
+                        HStack(spacing: 8) {
+                            Image(systemName: "wifi.exclamationmark")
+                            Text(loadError)
+                            Spacer(minLength: 8)
+                            Text("נסה שוב")
+                                .fontWeight(.semibold)
+                        }
+                        .font(UltraType.preview)
+                        .foregroundStyle(UltraPalette.warning)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 10)
+                        .background(UltraPalette.warning.opacity(0.12), in: RoundedRectangle(cornerRadius: UltraRadius.chip, style: .continuous))
                     }
+                    .buttonStyle(.plain)
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(WhatsAppVisualDesign.background)
                 }
                 if !didLoad && conversations.isEmpty {
-                    HStack { Spacer(); ProgressView("טוען צ׳אטים…"); Spacer() }
-                        .listRowSeparator(.hidden)
+                    VStack(spacing: 0) {
+                        ForEach(0..<6, id: \.self) { _ in
+                            InboxSkeletonRow()
+                        }
+                    }
+                    .accessibilityLabel("טוען צ׳אטים")
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(WhatsAppVisualDesign.surface)
                 } else if visibleConversations.isEmpty && searchText.isEmpty {
-                    ContentUnavailableView(chatFilter == .unread ? "אין הודעות שלא נקראו" : "אין צ׳אטים להצגה",
-                        systemImage: "bubble.left.and.bubble.right")
-                        .listRowSeparator(.hidden)
+                    InboxEmptyState(
+                        title: chatFilter == .unread ? "אין הודעות שלא נקראו" : "אין צ׳אטים להצגה",
+                        subtitle: chatFilter == .unread ? "הכל נקרא. שיחות חדשות יופיעו כאן." : "כשמגיעה שיחה חדשה היא תופיע כאן.",
+                        systemImage: chatFilter == .unread ? "envelope.open" : "bubble.left.and.bubble.right"
+                    )
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(WhatsAppVisualDesign.background)
+                } else if visibleConversations.isEmpty {
+                    InboxEmptyState(
+                        title: "אין תוצאות",
+                        subtitle: "נסו שם, סוף מספר או מילה מההודעה.",
+                        systemImage: "magnifyingglass"
+                    )
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(WhatsAppVisualDesign.background)
                 }
                 NavigationLink {
                     ArchivedConversationsView()
                 } label: {
-                    Label(
-                        "צ׳אטים בארכיון",
-                        systemImage: "archivebox"
-                    )
+                    HStack(spacing: 14) {
+                        Image(systemName: "archivebox.fill")
+                            .font(.body)
+                            .foregroundStyle(UltraPalette.accent)
+                            .frame(width: 52, height: 52)
+                        Text("בארכיון")
+                            .font(.body)
+                            .foregroundStyle(UltraPalette.ink)
+                        Spacer(minLength: 0)
+                    }
                 }
+                .listRowBackground(UltraPalette.surface)
+                .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] + 78 }
 
                 if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     CustomerSearchResults(query: searchText.trimmingCharacters(in: .whitespacesAndNewlines))
@@ -110,30 +147,75 @@ struct ConversationsView: View {
                     visibleConversations,
                     id: \.compositeID
                 ) { conversation in
+                    if conversation.pinned == true, conversation.compositeID == firstPinned {
+                        inboxSectionTitle("נעוצים")
+                    }
+                    if conversation.pinned != true, conversation.compositeID == firstOpen {
+                        inboxSectionTitle(firstPinned == nil ? "שיחות" : "כל השיחות")
+                    }
                     NavigationLink {
                         ChatView(
                             conversation: conversation
                         )
                     } label: {
                         ProductionConversationRow(
-                            conversation: conversation
+                            conversation: conversation,
+                            pending: pendingByRoute[(conversation.accountID ?? "default") + "|" + conversation.jid]
                         )
                     }
                     .contextMenu {
+                        Button(conversation.pinned == true ? "הסרת נעיצה" : "נעיצה") {
+                            UltraHaptic.selection()
+                            Task {
+                                try? await APIClient.shared.conversationAction(
+                                    chatJID: conversation.jid,
+                                    action: "pin",
+                                    value: !(conversation.pinned ?? false),
+                                    accountID: conversation.accountID ?? "default"
+                                )
+                                await loadConversations()
+                            }
+                        }
+                        Button(conversation.muted == true ? "ביטול השתקה" : "השתקה") {
+                            UltraHaptic.selection()
+                            Task {
+                                try? await APIClient.shared.conversationAction(
+                                    chatJID: conversation.jid,
+                                    action: "mute",
+                                    value: !(conversation.muted ?? false),
+                                    accountID: conversation.accountID ?? "default"
+                                )
+                                await loadConversations()
+                            }
+                        }
+                        Button(conversation.archived == true ? "שחזור" : "ארכיון") {
+                            UltraHaptic.selection()
+                            Task {
+                                try? await APIClient.shared.conversationAction(
+                                    chatJID: conversation.jid,
+                                    action: "archive",
+                                    value: !(conversation.archived ?? false),
+                                    accountID: conversation.accountID ?? "default"
+                                )
+                                await loadConversations()
+                            }
+                        }
                         if !draftStore.text(accountID: conversation.accountID ?? "default", chatJID: conversation.jid).isEmpty {
                             Button("מחיקת טיוטה", role: .destructive) {
                                 draftStore.clear(accountID: conversation.accountID ?? "default", chatJID: conversation.jid)
                             }
                         }
                     }
-                    .listRowBackground(WhatsAppVisualDesign.surface)
-                    .listRowSeparatorTint(WhatsAppVisualDesign.border)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+                    .listRowBackground(UltraPalette.surface)
+                    .listRowSeparatorTint(UltraPalette.hairline)
+                    .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 12))
+                    .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] + 92 }
                     .swipeActions(
                         edge: .leading,
                         allowsFullSwipe: false
                     ) {
                         Button {
+                            UltraHaptic.selection()
                             Task {
                                 try? await APIClient.shared
                                     .conversationAction(
@@ -148,13 +230,15 @@ struct ConversationsView: View {
                         } label: {
                             Label(
                                 conversation.pinned == true
-                                ? "Unpin"
-                                : "Pin",
+                                ? "הסרת נעיצה"
+                                : "נעיצה",
                                 systemImage: "pin.fill"
                             )
                         }
+                        .tint(UltraPalette.pin)
 
                         Button {
+                            UltraHaptic.selection()
                             Task {
                                 try? await APIClient.shared
                                     .conversationAction(
@@ -168,16 +252,18 @@ struct ConversationsView: View {
                             }
                         } label: {
                             Label(
-                                "Unread",
+                                "לא נקרא",
                                 systemImage: "envelope.badge"
                             )
                         }
+                        .tint(UltraPalette.readReceipt)
                     }
                     .swipeActions(
                         edge: .trailing,
                         allowsFullSwipe: false
                     ) {
                         Button {
+                            UltraHaptic.selection()
                             Task {
                                 try? await APIClient.shared
                                     .conversationAction(
@@ -192,13 +278,15 @@ struct ConversationsView: View {
                         } label: {
                             Label(
                                 conversation.archived == true
-                                ? "Unarchive"
-                                : "Archive",
+                                ? "שחזור"
+                                : "ארכיון",
                                 systemImage: "archivebox"
                             )
                         }
+                        .tint(UltraPalette.archive)
 
                         Button {
+                            UltraHaptic.selection()
                             Task {
                                 try? await APIClient.shared
                                     .conversationAction(
@@ -213,22 +301,45 @@ struct ConversationsView: View {
                         } label: {
                             Label(
                                 conversation.muted == true
-                                ? "Unmute"
-                                : "Mute",
+                                ? "ביטול השתקה"
+                                : "השתקה",
                                 systemImage: "speaker.slash"
                             )
                         }
+                        .tint(UltraPalette.mute)
                     }
                 }
             }
             .listStyle(.plain)
             .modifier(WhatsAppListStyle())
             .navigationTitle("צ׳אטים")
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button { showNewChat = true } label: { Image(systemName: "square.and.pencil") }
-                        .accessibilityLabel("צ׳אט חדש לפי מספר טלפון")
+            .navigationBarTitleDisplayMode(.large)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                VStack(spacing: 0) {
+                    AccountSwitcherBar(sessions: sessions, selectedAccountID: $selectedAccountID)
+                    filterBar
+                    Divider().overlay(UltraPalette.hairline)
                 }
+                .background(UltraPalette.canvas)
+            }
+            .overlay(alignment: .bottomTrailing) {
+                Button {
+                    UltraHaptic.selection()
+                    showNewChat = true
+                } label: {
+                    Image(systemName: "square.and.pencil")
+                        .font(.title2.weight(.bold))
+                        .foregroundStyle(Color.white)
+                        .frame(width: 60, height: 60)
+                        .background(UltraPalette.accent, in: Circle())
+                        .shadow(color: UltraPalette.accent.opacity(0.35), radius: 10, y: 6)
+                }
+                .buttonStyle(.plain)
+                .padding(.trailing, 18)
+                .padding(.bottom, 22)
+                .accessibilityLabel("צ׳אט חדש לפי מספר טלפון")
+            }
+            .toolbar {
                 ToolbarItem(
                     placement: .topBarTrailing
                 ) {
@@ -265,7 +376,8 @@ struct ConversationsView: View {
             }
             .searchable(
                 text: $searchText,
-                prompt: "מילה בהודעה, שם או סוף מספר"
+                placement: .navigationBarDrawer(displayMode: .always),
+                prompt: "חיפוש"
             )
             .refreshable {
                 await loadConversations()
@@ -422,32 +534,50 @@ struct ConversationsView: View {
         }
     }
 
+    private func inboxSectionTitle(_ title: String) -> some View {
+        Text(title)
+            .font(.caption.weight(.bold))
+            .foregroundStyle(UltraPalette.accent)
+            .textCase(nil)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 8)
+            .listRowBackground(UltraPalette.canvas)
+            .listRowSeparator(.hidden)
+    }
+
+    private var pendingSends: [String: UltraQueuedSend] {
+        var best: [String: UltraQueuedSend] = [:]
+        for item in sendQueue.items where item.state != "sent" && item.state != "cancelled" {
+            let key = item.account + "|" + item.chat
+            if let current = best[key], current.created >= item.created { continue }
+            best[key] = item
+        }
+        return best
+    }
+
     private var filterBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(BusinessChatFilter.allCases) { filter in
-                    Button { chatFilter = filter } label: {
-                        Text(filter.title).font(.subheadline.weight(.medium))
-                            .padding(.horizontal, 15).padding(.vertical, 8)
-                            .background(chatFilter == filter ? WhatsAppVisualDesign.accent.opacity(0.15) : WhatsAppVisualDesign.background, in: Capsule())
-                            .foregroundStyle(chatFilter == filter ? WhatsAppVisualDesign.accent : WhatsAppVisualDesign.secondaryText)
-                    }.buttonStyle(.plain)
-                }
-                Menu {
-                    Button("כל החשבונות") { selectedAccountID = nil }
-                    ForEach(sessions.sessions.keys.sorted(), id: \.self) { id in
-                        Button(sessions.name(for: id)) { selectedAccountID = id }
+                    Button {
+                        UltraHaptic.selection()
+                        withAnimation(UltraMotion.gentle) { chatFilter = filter }
+                    } label: {
+                        Text(filter.title)
+                            .font(.subheadline.weight(.medium))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(chatFilter == filter ? UltraPalette.accent : UltraPalette.surface, in: Capsule())
+                            .foregroundStyle(chatFilter == filter ? Color.white : UltraPalette.ink)
+                            .scaleEffect(chatFilter == filter ? 1 : 0.96)
                     }
-                } label: {
-                    HStack(spacing: 4) {
-                        Text(selectedAccountID.map { sessions.name(for: $0) } ?? "חשבונות")
-                        Image(systemName: "chevron.down").font(.caption2)
-                    }.font(.subheadline.weight(.medium))
-                        .padding(.horizontal, 12).padding(.vertical, 8)
-                        .background(WhatsAppVisualDesign.background, in: Capsule())
+                    .buttonStyle(.plain)
                 }
             }
+            .padding(.horizontal, 12)
+            .padding(.bottom, 8)
         }
+        .background(UltraPalette.canvas)
     }
 
     @MainActor

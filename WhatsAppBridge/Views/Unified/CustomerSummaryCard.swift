@@ -53,13 +53,10 @@ struct CustomerSummaryCard: View {
                                     .vertical,
                                     5
                                 )
+                                .foregroundStyle(UltraPalette.accent)
                                 .background(
-                                    Color.green
-                                        .opacity(
-                                            0.10
-                                        ),
-                                    in:
-                                        Capsule()
+                                    UltraPalette.accent.opacity(0.12),
+                                    in: Capsule()
                                 )
                             }
                         }

@@ -17,22 +17,23 @@ struct ReplyQuoteCard: View {
                     workspace: scope, account: preview.accountID, chat: preview.chatJID, messageID: preview.messageID))
             } else if preview == nil { retry += 1 }
         } label: {
-            HStack(spacing: 7) {
-                RoundedRectangle(cornerRadius: 2).fill(ChatDesign.accent).frame(width: 3)
+            HStack(spacing: 8) {
+                RoundedRectangle(cornerRadius: 2).fill(UltraPalette.accent).frame(width: 3)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(preview?.fromMe == true ? "בתגובה להודעה שלך" : "בתגובה להודעה")
-                        .font(.caption2.weight(.semibold)).foregroundStyle(ChatDesign.accent)
+                        .font(UltraType.meta).foregroundStyle(UltraPalette.accent)
                     Text(preview?.label ?? (failed ? "לחץ לטעינת ההודעה המצוטטת" : "טוען את ההודעה המצוטטת…"))
-                        .font(.caption).foregroundStyle(.secondary).lineLimit(3)
+                        .font(UltraType.preview).foregroundStyle(UltraPalette.secondary).lineLimit(3)
                     if preview?.source == "quote" {
                         Text("הציטוט הגיע עם התשובה · המקור אינו בהיסטוריה השמורה")
-                            .font(.caption2).foregroundStyle(.secondary)
+                            .font(UltraType.meta).foregroundStyle(UltraPalette.muted)
                     }
                 }
                 Spacer(minLength: 0)
-                if preview?.navigable == true { Image(systemName: "arrow.up.backward").font(.caption2) }
-            }.padding(7).background(Color.primary.opacity(0.055))
-                .clipShape(RoundedRectangle(cornerRadius: 7))
+                if preview?.navigable == true { Image(systemName: "arrow.up.backward").font(.caption2).foregroundStyle(UltraPalette.accent) }
+            }
+            .padding(8)
+            .background(UltraPalette.ink.opacity(0.06), in: RoundedRectangle(cornerRadius: UltraRadius.hairline, style: .continuous))
         }.buttonStyle(.plain)
         .task(id: "\(scope)|\(message.id)|\(message.replyToID ?? "")|\(retry)") { await load() }
         .onReceive(NotificationCenter.default.publisher(for: .userAccessEnded)) { _ in remote = nil }

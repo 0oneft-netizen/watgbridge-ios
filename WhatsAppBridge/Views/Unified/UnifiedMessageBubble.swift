@@ -2,6 +2,7 @@ import SwiftUI
 import UIKit
 
 struct UnifiedMessageBubble: View {
+    @Environment(\.layoutDirection) private var contentDirection
     @ObservedObject private var ultraStore = UltraChatStore.shared
     @State private var ultraForward = false
     @State private var showReceiptInfo = false
@@ -11,6 +12,8 @@ struct UnifiedMessageBubble: View {
     let senderName: String
     let accountName: String?
     let quotedText: String?
+    var beginsGroup: Bool = true
+    var endsGroup: Bool = true
 
     let onReply: () -> Void
     let onReact: (String) -> Void
@@ -30,35 +33,17 @@ struct UnifiedMessageBubble: View {
     }
 
     private var timestamp: String {
-        let raw = message.createdAt
+        UltraClock.bubbleTime(from: message.createdAt)
+    }
 
-        // Server timestamps may be seconds or milliseconds.
-        let seconds: TimeInterval
-
-        if raw > 10_000_000_000 {
-            seconds = TimeInterval(raw) / 1000.0
-        } else {
-            seconds = TimeInterval(raw)
-        }
-
-        guard seconds > 0 else {
-            return ""
-        }
-
-        let date = Date(
-            timeIntervalSince1970: seconds
-        )
-
-        return date.formatted(
-            date: .omitted,
-            time: .shortened
-        )
+    private var bubbleShape: WABubbleShape {
+        WABubbleShape(fromMe: message.fromMe, endsGroup: endsGroup)
     }
 
     var body: some View {
-        HStack(alignment: .bottom) {
+        HStack(alignment: .bottom, spacing: 0) {
             if message.fromMe {
-                Spacer(minLength: 45)
+                Spacer(minLength: 48)
             }
 
             VStack(
@@ -89,7 +74,8 @@ struct UnifiedMessageBubble: View {
 
                     if ultraStore.pinned(message) { Image(systemName: "pin.fill").font(.caption2).foregroundStyle(metadataColor) }
                     Text(timestamp)
-                        .font(.system(size: 10))
+                        .font(UltraType.meta)
+                        .monospacedDigit()
                         .foregroundStyle(metadataColor)
 
                     MessageStatusIcon(
@@ -97,34 +83,27 @@ struct UnifiedMessageBubble: View {
                         deliveryState: message.deliveryState
                     )
                 }
+                .environment(\.layoutDirection, .leftToRight)
 
                 if let reaction = message.reaction,
                    !reaction.isEmpty {
                     Text(reaction)
-                        .font(.system(size: 16))
+                        .font(.body)
                         .padding(.horizontal, 7)
-                        .padding(.vertical, 3)
-                        .background(.ultraThinMaterial)
-                        .clipShape(Capsule())
+                        .padding(.vertical, 2)
+                        .background(WhatsAppVisualDesign.surface, in: Capsule())
                         .overlay {
                             Capsule()
-                                .stroke(
-                                    Color.secondary
-                                        .opacity(0.12),
-                                    lineWidth: 0.5
-                                )
+                                .stroke(UltraPalette.hairline, lineWidth: 0.5)
                         }
-                        .shadow(
-                            color: .black.opacity(0.08),
-                            radius: 2,
-                            y: 1
-                        )
-                        .offset(y: 10)
+                        .offset(y: 8)
                 }
             }
-            .padding(.horizontal, 10)
-            .padding(.top, 10)
-            .padding(.bottom, 6)
+            .environment(\.layoutDirection, contentDirection)
+            .padding(.leading, message.fromMe ? 8 : (endsGroup ? 12 : 8))
+            .padding(.trailing, message.fromMe ? (endsGroup ? 12 : 8) : 8)
+            .padding(.top, beginsGroup ? 6 : 3)
+            .padding(.bottom, endsGroup ? 5 : 3)
             .frame(
                 maxWidth: ChatDesign.bubbleMaxWidth,
                 alignment: .leading
@@ -134,12 +113,15 @@ struct UnifiedMessageBubble: View {
                 ? WhatsAppVisualDesign.outgoing
                 : WhatsAppVisualDesign.incoming
             )
-            .clipShape(WhatsAppVisualDesign.bubbleShape(fromMe: message.fromMe))
+            .clipShape(bubbleShape)
             .overlay {
-                WhatsAppVisualDesign.bubbleShape(fromMe: message.fromMe)
-                    .stroke(message.fromMe ? Color.clear : WhatsAppVisualDesign.border, lineWidth: 0.5)
+                bubbleShape
+                    .stroke(
+                        message.fromMe ? UltraPalette.accent.opacity(0.28) : UltraPalette.hairline,
+                        lineWidth: 0.8
+                    )
             }
-            .shadow(color: .black.opacity(0.05), radius: 1, y: 1)
+            .shadow(color: .black.opacity(0.08), radius: 3, y: 1)
             .contextMenu {
                 Button { showReceiptInfo = true } label: { Label("פרטי הודעה", systemImage: "info.circle") }
                 if !MessageMediaPolicy.isViewOnce(message) && message.deletedRemote != true {
@@ -160,7 +142,7 @@ struct UnifiedMessageBubble: View {
                         action: onReply
                     ) {
                         Label(
-                            "Reply",
+                            "השב",
                             systemImage:
                                 "arrowshape.turn.up.left"
                         )
@@ -190,7 +172,7 @@ struct UnifiedMessageBubble: View {
                         }
                     } label: {
                         Label(
-                            "React",
+                            "תגובה",
                             systemImage:
                                 "face.smiling"
                         )
@@ -209,7 +191,7 @@ struct UnifiedMessageBubble: View {
                         Haptics.success()
                     } label: {
                         Label(
-                            "Copy",
+                            "העתקה",
                             systemImage:
                                 "doc.on.doc"
                         )
@@ -229,11 +211,11 @@ struct UnifiedMessageBubble: View {
                 }
             }
             if !message.fromMe {
-                Spacer(minLength: 45)
+                Spacer(minLength: 48)
             }
         }
         .environment(\.layoutDirection, .leftToRight)
-        .padding(.vertical, 2)
+        .padding(.vertical, endsGroup ? 2 : 1)
         .sheet(isPresented: $ultraForward) { ForwardMessageView(message: message) }
         .sheet(isPresented: $showReceiptInfo) { MessageReceiptInfoView(message: message) }
         .sheet(isPresented: $showVoiceTranscript) { UltraVoiceTranscriptView(message: message) }
@@ -284,9 +266,10 @@ struct UnifiedMessageBubble: View {
             }
             if !message.text.isEmpty {
                 Text(message.text)
-                    .font(.system(size: 17))
+                    .font(UltraType.bubble)
                     .foregroundStyle(messageTextColor)
                     .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
@@ -308,20 +291,16 @@ struct UnifiedMessageBubble: View {
 
             Spacer(minLength: 0)
         }
-        .padding(7)
+        .padding(8)
         .background(
-            Color.primary.opacity(0.055)
-        )
-        .clipShape(
-            RoundedRectangle(
-                cornerRadius: 7
-            )
+            UltraPalette.ink.opacity(message.fromMe ? 0.06 : 0.05),
+            in: RoundedRectangle(cornerRadius: UltraRadius.hairline, style: .continuous)
         )
     }
 
     private var deletedMessage: some View {
         Label(
-            "Message deleted",
+            "ההודעה נמחקה",
             systemImage: "nosign"
         )
         .font(.subheadline.italic())

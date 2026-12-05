@@ -54,8 +54,12 @@ struct NewSenderContactCard: View {
             }
         }
         .padding(22).frame(maxWidth: .infinity)
-        .background(Color(uiColor: .secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(UltraPalette.surface)
+        .clipShape(RoundedRectangle(cornerRadius: UltraRadius.card, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: UltraRadius.card, style: .continuous)
+                .stroke(UltraPalette.hairline, lineWidth: 0.6)
+        }
         .padding(.vertical, 12)
         .disabled(!isCurrentWorkspace)
         .privacySensitive()

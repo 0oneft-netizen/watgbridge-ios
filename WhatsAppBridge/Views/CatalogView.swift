@@ -33,10 +33,10 @@ struct CatalogView: View {
             Group {
                 if products.isEmpty {
                     ContentUnavailableView(
-                        "Your Catalog",
+                        "הקטלוג",
                         systemImage: "bag",
                         description: Text(
-                            "Add products and services to share with customers."
+                            "הוסיפו מוצרים ושירותים לשיתוף עם לקוחות."
                         )
                     )
                 } else {
@@ -84,7 +84,8 @@ struct CatalogView: View {
                     }
                 }
             }
-            .navigationTitle("Catalog")
+            .modifier(WhatsAppListStyle())
+            .navigationTitle("קטלוג")
             .toolbar {
                 ToolbarItem(
                     placement:

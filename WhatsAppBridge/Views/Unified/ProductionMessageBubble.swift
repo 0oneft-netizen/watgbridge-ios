@@ -94,9 +94,13 @@ struct ProductionMessageBubble: View {
                     message: message,
                     senderName: sender,
                     accountName:
-                        sessionName,
+                        (beginsGroup && sessions.sessions.count > 1)
+                        ? sessionName
+                        : nil,
                     quotedText:
                         quotedText,
+                    beginsGroup: beginsGroup,
+                    endsGroup: endsGroup,
                     onReply:
                         onReply,
                     onReact:
@@ -164,21 +168,12 @@ struct ProductionMessageBubble: View {
                             : x > 52
                         )
 
-                    withAnimation(
-                        .spring(
-                            response: 0.25,
-                            dampingFraction: 0.8
-                        )
-                    ) {
+                    withAnimation(UltraMotion.snap) {
                         dragX = 0
                     }
 
                     if shouldReply {
-                        let generator =
-                            UIImpactFeedbackGenerator(
-                                style: .light
-                            )
-                        generator.impactOccurred()
+                        UltraHaptic.light()
                         onReply()
                     }
                 }
