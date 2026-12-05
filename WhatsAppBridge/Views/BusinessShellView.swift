@@ -51,7 +51,7 @@ struct BusinessShellView: View {
             Task { await CustomerCRMDirectory.shared.refresh() }
         }
         .tint(UltraPalette.accent)
-        .toolbarBackground(UltraPalette.surface, for: .tabBar)
+        .toolbarBackground(.ultraThinMaterial, for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
         .onChange(of: selection) { _, _ in
             UltraHaptic.selection()

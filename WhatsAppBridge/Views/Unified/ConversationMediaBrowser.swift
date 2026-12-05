@@ -37,7 +37,7 @@ struct ConversationMediaBrowser: View {
             } else {
                 LazyVGrid(
                     columns: columns,
-                    spacing: 2
+                    spacing: 10
                 ) {
                     ForEach(safeMessages) {
                         message in
@@ -47,16 +47,11 @@ struct ConversationMediaBrowser: View {
                         )
                     }
                 }
-                .padding(.horizontal, 2)
+                .padding(12)
             }
         }
-        .background(
-            Color(
-                uiColor:
-                    .systemBackground
-            )
-        )
-        .navigationTitle("Media")
+        .background(UltraPalette.canvas)
+        .navigationTitle("מדיה")
         .navigationBarTitleDisplayMode(
             .inline
         )
@@ -155,7 +150,8 @@ private struct MediaGridItem: View {
             contentMode: .fit
         )
         .clipped()
-        .contentShape(Rectangle())
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .task {
             await loadMedia()
         }

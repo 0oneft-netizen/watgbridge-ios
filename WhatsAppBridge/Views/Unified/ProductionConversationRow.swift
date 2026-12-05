@@ -25,7 +25,7 @@ struct ProductionConversationRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(title)
-                        .font(.body.weight(hasUnread ? .semibold : .regular))
+                        .font(.title3.weight(hasUnread ? .bold : .semibold))
                         .foregroundStyle(UltraPalette.ink)
                         .lineLimit(1)
                     Spacer(minLength: 8)
@@ -97,8 +97,12 @@ struct ProductionConversationRow: View {
     }
 
     private var avatar: some View {
-        CustomerAvatarView(jid: conversation.jid, accountID: conversation.accountID, size: 52)
-            .frame(width: 52, height: 52)
+        CustomerAvatarView(jid: conversation.jid, accountID: conversation.accountID, size: 64, name: title)
+            .frame(width: 64, height: 64)
             .clipShape(Circle())
+            .overlay {
+                Circle().stroke(hasUnread ? UltraPalette.accent : Color.clear, lineWidth: hasUnread ? 3 : 0)
+            }
+            .padding(2)
     }
 }

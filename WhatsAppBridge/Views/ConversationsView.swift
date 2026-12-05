@@ -64,6 +64,8 @@ struct ConversationsView: View {
     var body: some View {
         let visibleConversations = sortedConversations
         let pendingByRoute = pendingSends
+        let firstPinned = visibleConversations.first { $0.pinned == true }?.compositeID
+        let firstOpen = visibleConversations.first { $0.pinned != true }?.compositeID
         return NavigationStack {
             List {
                 if let snapshotDate {
@@ -145,6 +147,12 @@ struct ConversationsView: View {
                     visibleConversations,
                     id: \.compositeID
                 ) { conversation in
+                    if conversation.pinned == true, conversation.compositeID == firstPinned {
+                        inboxSectionTitle("נעוצים")
+                    }
+                    if conversation.pinned != true, conversation.compositeID == firstOpen {
+                        inboxSectionTitle(firstPinned == nil ? "שיחות" : "כל השיחות")
+                    }
                     NavigationLink {
                         ChatView(
                             conversation: conversation
@@ -200,8 +208,8 @@ struct ConversationsView: View {
                     }
                     .listRowBackground(UltraPalette.surface)
                     .listRowSeparatorTint(UltraPalette.hairline)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 12))
-                    .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] + 76 }
+                    .listRowInsets(EdgeInsets(top: 2, leading: 16, bottom: 2, trailing: 12))
+                    .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] + 92 }
                     .swipeActions(
                         edge: .leading,
                         allowsFullSwipe: false
@@ -314,11 +322,24 @@ struct ConversationsView: View {
                 }
                 .background(UltraPalette.canvas)
             }
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button { showNewChat = true } label: { Image(systemName: "square.and.pencil") }
-                        .accessibilityLabel("צ׳אט חדש לפי מספר טלפון")
+            .overlay(alignment: .bottomTrailing) {
+                Button {
+                    UltraHaptic.selection()
+                    showNewChat = true
+                } label: {
+                    Image(systemName: "square.and.pencil")
+                        .font(.title2.weight(.bold))
+                        .foregroundStyle(Color.white)
+                        .frame(width: 60, height: 60)
+                        .background(UltraPalette.accent, in: Circle())
+                        .shadow(color: UltraPalette.accent.opacity(0.35), radius: 10, y: 6)
                 }
+                .buttonStyle(.plain)
+                .padding(.trailing, 18)
+                .padding(.bottom, 22)
+                .accessibilityLabel("צ׳אט חדש לפי מספר טלפון")
+            }
+            .toolbar {
                 ToolbarItem(
                     placement: .topBarTrailing
                 ) {
@@ -513,6 +534,17 @@ struct ConversationsView: View {
         }
     }
 
+    private func inboxSectionTitle(_ title: String) -> some View {
+        Text(title)
+            .font(.caption.weight(.bold))
+            .foregroundStyle(UltraPalette.accent)
+            .textCase(nil)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 8)
+            .listRowBackground(UltraPalette.canvas)
+            .listRowSeparator(.hidden)
+    }
+
     private var pendingSends: [String: UltraQueuedSend] {
         var best: [String: UltraQueuedSend] = [:]
         for item in sendQueue.items where item.state != "sent" && item.state != "cancelled" {
@@ -535,8 +567,9 @@ struct ConversationsView: View {
                             .font(.subheadline.weight(.medium))
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
-                            .background(chatFilter == filter ? UltraPalette.accent.opacity(0.18) : UltraPalette.fill, in: Capsule())
-                            .foregroundStyle(chatFilter == filter ? UltraPalette.accentDeep : UltraPalette.secondary)
+                            .background(chatFilter == filter ? UltraPalette.accent : UltraPalette.surface, in: Capsule())
+                            .foregroundStyle(chatFilter == filter ? Color.white : UltraPalette.ink)
+                            .scaleEffect(chatFilter == filter ? 1 : 0.96)
                     }
                     .buttonStyle(.plain)
                 }

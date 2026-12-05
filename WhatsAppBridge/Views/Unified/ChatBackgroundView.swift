@@ -8,7 +8,7 @@ struct ChatBackgroundView: View {
             .overlay {
                 Canvas { context, size in
                     let step: CGFloat = 28
-                    let mark = colorScheme == .dark ? Color.white.opacity(0.035) : Color.black.opacity(0.045)
+                    let mark = colorScheme == .dark ? Color.white.opacity(0.07) : UltraPalette.accent.opacity(0.16)
                     var column = 0
                     var y: CGFloat = 8
                     while y < size.height {

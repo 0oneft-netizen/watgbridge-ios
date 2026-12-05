@@ -30,6 +30,8 @@ struct SmartJumpToLatestButton: View {
             .padding(.top, unseen > 0 ? 8 : 0)
         }
         .buttonStyle(.plain)
+        .scaleEffect(unseen > 0 ? 1.06 : 1)
+        .animation(UltraMotion.snap, value: unseen)
         .accessibilityLabel(unseen > 0 ? "\(unseen) הודעות חדשות, גלילה לסוף" : "גלילה לסוף")
     }
 }

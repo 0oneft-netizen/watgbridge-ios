@@ -90,35 +90,103 @@ struct UserAccessView: View {
     }
 }
 
+struct LaunchSplash: View {
+    var status: String
+    @State private var spin = false
+
+    var body: some View {
+        ZStack {
+            LinearGradient(
+                colors: [Color(red: 0.12, green: 0.09, blue: 0.35), UltraPalette.accent, Color.black],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .ignoresSafeArea()
+            VStack(spacing: 18) {
+                ZStack {
+                    Circle()
+                        .stroke(Color.white.opacity(0.25), lineWidth: 10)
+                        .frame(width: 132, height: 132)
+                    Circle()
+                        .trim(from: 0.05, to: 0.78)
+                        .stroke(Color.white, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                        .frame(width: 132, height: 132)
+                        .rotationEffect(.degrees(spin ? 360 : 0))
+                    Text("U")
+                        .font(.system(size: 64, weight: .black, design: .rounded))
+                        .foregroundStyle(Color.white)
+                }
+                Text("ULTRA-SAP")
+                    .font(.system(size: 42, weight: .black, design: .rounded))
+                    .foregroundStyle(Color.white)
+                Text(status)
+                    .font(.title3.weight(.medium))
+                    .foregroundStyle(Color.white.opacity(0.85))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 28)
+            }
+        }
+        .onAppear {
+            withAnimation(.linear(duration: 1.15).repeatForever(autoreverses: false)) {
+                spin = true
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
 struct UltraWelcomeHeader: View {
     var title: String
     var subtitle: String
 
     var body: some View {
-        VStack(spacing: 10) {
-            Spacer(minLength: 28)
-            ZStack {
-                Circle().fill(Color.white.opacity(0.16)).frame(width: 88, height: 88)
-                Image(systemName: "bubble.left.and.bubble.right.fill")
-                    .font(.system(size: 36, weight: .semibold))
-                    .foregroundStyle(Color.white)
-            }
+        VStack(spacing: 12) {
+            Spacer(minLength: 36)
+            LaunchMark(size: 96)
             Text("ULTRA-SAP")
-                .font(.system(size: 34, weight: .bold))
+                .font(.system(size: 40, weight: .black, design: .rounded))
                 .foregroundStyle(Color.white)
             Text(title)
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(Color.white.opacity(0.95))
+                .font(.title2.weight(.bold))
+                .foregroundStyle(Color.white)
             Text(subtitle)
-                .font(.subheadline)
+                .font(.body)
                 .multilineTextAlignment(.center)
-                .foregroundStyle(Color.white.opacity(0.82))
+                .foregroundStyle(Color.white.opacity(0.86))
                 .padding(.horizontal, 28)
-            Spacer(minLength: 36)
+            Spacer(minLength: 48)
         }
         .frame(maxWidth: .infinity)
-        .frame(minHeight: 280)
-        .background(UltraPalette.welcome)
+        .frame(minHeight: 340)
+        .background(
+            LinearGradient(
+                colors: [Color(red: 0.12, green: 0.09, blue: 0.35), UltraPalette.accent],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        )
+    }
+}
+
+private struct LaunchMark: View {
+    var size: CGFloat
+    @State private var spin = false
+
+    var body: some View {
+        ZStack {
+            Circle().stroke(Color.white.opacity(0.28), lineWidth: 8)
+            Circle()
+                .trim(from: 0.08, to: 0.7)
+                .stroke(Color.white, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                .rotationEffect(.degrees(spin ? 360 : 0))
+            Text("U")
+                .font(.system(size: size * 0.42, weight: .black, design: .rounded))
+                .foregroundStyle(Color.white)
+        }
+        .frame(width: size, height: size)
+        .onAppear {
+            withAnimation(.linear(duration: 1.2).repeatForever(autoreverses: false)) { spin = true }
+        }
     }
 }
 

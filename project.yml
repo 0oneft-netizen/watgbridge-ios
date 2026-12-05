@@ -16,6 +16,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.watgbridge.ios
         PRODUCT_NAME: WhatsAppBridge
+        MARKETING_VERSION: "2.0"
+        CURRENT_PROJECT_VERSION: "20"
         ASSETCATALOG_COMPILER_APPICON_NAME: UltraAppIcon
         SWIFT_VERSION: "5.0"
         CODE_SIGN_ENTITLEMENTS: WhatsAppBridge/WhatsAppBridge.entitlements

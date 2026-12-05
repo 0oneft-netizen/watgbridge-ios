@@ -118,7 +118,7 @@ struct ChatView: View {
     private var chatNavigationContent: some View {
         chatLayout
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(WhatsAppVisualDesign.surface, for: .navigationBar)
+        .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             ToolbarItem(

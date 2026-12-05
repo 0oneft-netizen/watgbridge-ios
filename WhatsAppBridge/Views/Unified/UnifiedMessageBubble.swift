@@ -117,10 +117,11 @@ struct UnifiedMessageBubble: View {
             .overlay {
                 bubbleShape
                     .stroke(
-                        message.fromMe ? UltraPalette.accent.opacity(0.16) : UltraPalette.hairline,
-                        lineWidth: 0.6
+                        message.fromMe ? UltraPalette.accent.opacity(0.28) : UltraPalette.hairline,
+                        lineWidth: 0.8
                     )
             }
+            .shadow(color: .black.opacity(0.08), radius: 3, y: 1)
             .contextMenu {
                 Button { showReceiptInfo = true } label: { Label("פרטי הודעה", systemImage: "info.circle") }
                 if !MessageMediaPolicy.isViewOnce(message) && message.deletedRemote != true {

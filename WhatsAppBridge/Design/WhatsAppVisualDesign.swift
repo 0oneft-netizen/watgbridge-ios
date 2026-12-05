@@ -40,7 +40,7 @@ struct WhatsAppListStyle: ViewModifier {
             .background(WhatsAppVisualDesign.background)
             .listRowBackground(WhatsAppVisualDesign.surface)
             .tint(WhatsAppVisualDesign.accent)
-            .toolbarBackground(WhatsAppVisualDesign.surface, for: .navigationBar)
+            .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
     }
 }

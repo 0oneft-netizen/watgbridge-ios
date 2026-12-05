@@ -165,54 +165,47 @@ struct SettingsView: View {
 
     private var accountSection: some View {
         Section {
-            HStack(spacing: 14) {
-                ZStack {
-                    Circle()
-                        .fill(
-                            AppVisualDesign
-                                .accent
-                                .opacity(0.13)
-                        )
-
-                    Image(
-                        systemName:
-                            "person.fill"
-                    )
-                    .font(
-                        .system(
-                            size: 25,
-                            weight: .semibold
-                        )
-                    )
-                    .foregroundStyle(
-                        AppVisualDesign.accent
-                    )
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 14) {
+                    ZStack {
+                        Circle().fill(Color.white.opacity(0.2))
+                        Text(ContactMark.initials(name: access.user?.username ?? "", jid: access.user?.id ?? "ultra"))
+                            .font(.title2.weight(.black))
+                            .foregroundStyle(Color.white)
+                    }
+                    .frame(width: 72, height: 72)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("ULTRA-SAP")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(Color.white.opacity(0.8))
+                        Text(access.user?.username ?? "החשבון שלי")
+                            .font(.title2.weight(.bold))
+                            .foregroundStyle(Color.white)
+                        Text(sessionSummary)
+                            .font(.subheadline)
+                            .foregroundStyle(Color.white.opacity(0.85))
+                    }
+                    Spacer(minLength: 0)
                 }
-                .frame(
-                    width: 58,
-                    height: 58
-                )
-
-                VStack(
-                    alignment: .leading,
-                    spacing: 4
-                ) {
-                    Text(access.user?.username ?? "החשבון שלי")
-                        .font(
-                            .title3
-                                .weight(.semibold)
-                        )
-
-                    Text(sessionSummary)
-                        .font(.subheadline)
-                        .foregroundStyle(
-                            .secondary
-                        )
-                }
-
-                Spacer()
+                Text("גרסה \(version)")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.white)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Color.white.opacity(0.16), in: Capsule())
             }
-            .padding(.vertical, 5)
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                LinearGradient(
+                    colors: [UltraPalette.accentDeep, UltraPalette.accent],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+            .listRowBackground(Color.clear)
         }
     }
 
@@ -292,9 +285,9 @@ struct SettingsView: View {
     }
 
     private var version: String {
-        Bundle.main
-            .infoDictionary?[
-                "CFBundleShortVersionString"
-            ] as? String ?? "1.0"
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "2.0"
+        let build = info?["CFBundleVersion"] as? String ?? "20"
+        return "\(short) (\(build))"
     }
 }
