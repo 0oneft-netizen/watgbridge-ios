@@ -155,6 +155,7 @@ final class UserAccessStore: ObservableObject {
             UserLocalStores.reload()
             SessionDirectory.shared.resetForUser()
             CustomerCRMDirectory.shared.resetForUser()
+            AccountDisconnectMonitor.shared.resetForUser()
             AppLockStore.shared.changeUser()
             user = identity
         }
@@ -180,7 +181,7 @@ final class UserAccessStore: ObservableObject {
         clearCookies(); UserWorkspace.select(nil)
         await FastChatArchive.shared.purge(scope: FastChatScope.key(workspace: departing))
         UserLocalStores.reload()
-        SessionDirectory.shared.resetForUser(); CustomerCRMDirectory.shared.resetForUser()
+        SessionDirectory.shared.resetForUser(); CustomerCRMDirectory.shared.resetForUser(); AccountDisconnectMonitor.shared.resetForUser()
         AppLockStore.shared.changeUser()
         URLCache.shared.removeAllCachedResponses()
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()

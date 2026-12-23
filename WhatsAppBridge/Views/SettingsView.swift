@@ -7,9 +7,6 @@ struct SettingsView: View {
     @AppStorage(AppSettings.notificationsEnabled)
     private var notificationsEnabled = true
 
-    @AppStorage(AppSettings.notificationPreview)
-    private var notificationPreview = true
-
     @AppStorage(AppSettings.notificationSound)
     private var notificationSound = true
 
@@ -69,19 +66,14 @@ struct SettingsView: View {
 
                 Section("התראות") {
                     Toggle(
-                        "התראות",
+                        "התראות ניתוק חשבון",
                         isOn:
                             $notificationsEnabled
                     )
 
-                    Toggle(
-                        "תצוגה מקדימה של הודעות",
-                        isOn:
-                            $notificationPreview
-                    )
-                    .disabled(
-                        !notificationsEnabled
-                    )
+                    Text("התראות על הודעות צ׳אט כבויות. האפליקציה מתריעה רק כשמספר וואטסאפ שהיה מחובר מתנתק באמת.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
 
                     Toggle(
                         "צלילים",
@@ -93,7 +85,7 @@ struct SettingsView: View {
                     )
 
                     Toggle(
-                        "מונה הודעות",
+                        "מונה התראות",
                         isOn:
                             $badgeEnabled
                     )

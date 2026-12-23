@@ -1,7 +1,7 @@
 name: Reply quote preview checks
 on:
   push:
-    branches: [main]
+    branches: [main, 'cursor/**']
   workflow_dispatch:
 permissions:
   contents: read
