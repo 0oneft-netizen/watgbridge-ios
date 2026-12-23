@@ -68,8 +68,15 @@ struct BusinessShellView: View {
                 .tag(4)
         }
         .task { await CustomerCRMDirectory.shared.refresh() }
+        .task {
+            await NotificationManager.shared.clearMessageNotifications()
+            await NotificationManager.shared.setBadgeCount(0)
+            AccountDisconnectMonitor.shared.start()
+        }
         .task(id: ultraScenePhase) {
             guard ultraScenePhase == .active else { return }
+            AccountDisconnectMonitor.shared.start()
+            await AccountDisconnectMonitor.shared.refresh()
             while !Task.isCancelled {
                 UltraSendQueue.shared.kick()
                 do { try await Task.sleep(for: .seconds(12)) } catch { return }
@@ -78,7 +85,13 @@ struct BusinessShellView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             RealtimeClient.shared.stop()
             RealtimeClient.shared.start()
-            Task { await CustomerCRMDirectory.shared.refresh() }
+            Task {
+                await CustomerCRMDirectory.shared.refresh()
+                await AccountDisconnectMonitor.shared.refresh()
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .backgroundRefreshRequested)) { _ in
+            Task { await AccountDisconnectMonitor.shared.refresh() }
         }
         .tint(WhatsAppVisualDesign.accent)
         .toolbarBackground(WhatsAppVisualDesign.surface, for: .tabBar)

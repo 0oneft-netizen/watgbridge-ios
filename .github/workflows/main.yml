@@ -2,7 +2,7 @@ name: iOS IPA Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'cursor/**']
   workflow_dispatch:
 
 jobs:
@@ -43,6 +43,9 @@ jobs:
 
       - name: Verify voice notes, Israeli phone copy and draft isolation
         run: bash Tests/run-professional-upgrade.sh
+
+      - name: Verify disconnect-only notification policy
+        run: bash Tests/run-disconnect-notifications.sh
 
       - name: Generate Xcode project
         run: xcodegen generate

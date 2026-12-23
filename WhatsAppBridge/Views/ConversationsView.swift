@@ -336,24 +336,6 @@ struct ConversationsView: View {
                 Task {
                     if !muted {
                         Haptics.incomingMessage()
-
-                        let badge =
-                            conversations.reduce(0) {
-                                $0 + max(
-                                    0,
-                                    $1.unread
-                                )
-                            }
-
-                        await NotificationManager.shared
-                            .showIncoming(
-                                message: message,
-                                title:
-                                    conversation?
-                                        .displayName
-                                    ?? "WhatsApp",
-                                badge: badge
-                            )
                     }
 
                     await loadConversations()
@@ -472,7 +454,7 @@ struct ConversationsView: View {
                 if conversations != updated { conversations = updated }
                 snapshotDate = Date()
                 didLoad = true; loadError = nil
-                await NotificationManager.shared.setBadgeCount(updated.reduce(0) { $0 + max(0, $1.unread) })
+                await NotificationManager.shared.setBadgeCount(0)
             } catch is CancellationError { return }
               catch {
                 guard UserWorkspace.id == scope else { return }

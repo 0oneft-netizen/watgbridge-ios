@@ -1,13 +1,13 @@
 name: Reply quote preview checks
 on:
   push:
-    branches: [main]
+    branches: [main, 'cursor/**']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   reply:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - name: Verify quote previews and account isolation

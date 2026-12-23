@@ -16,6 +16,7 @@ final class NotificationManager:
 
     private enum ID {
         static let category = "WHATSAPP_MESSAGE"
+        static let disconnect = "WHATSAPP_DISCONNECT"
         static let open = "OPEN_CHAT"
         static let reply = "REPLY_MESSAGE"
         static let markRead = "MARK_READ"
@@ -67,9 +68,18 @@ final class NotificationManager:
                 options: [.customDismissAction]
             )
 
+        let disconnect =
+            UNNotificationCategory(
+                identifier: ID.disconnect,
+                actions: [open],
+                intentIdentifiers: [],
+                options: []
+            )
+
         UNUserNotificationCenter.current()
             .setNotificationCategories([
-                category
+                category,
+                disconnect
             ])
     }
 
@@ -119,6 +129,18 @@ final class NotificationManager:
         title: String,
         badge: Int
     ) async {
+        _ = message
+        _ = title
+        _ = badge
+        // Regular WhatsApp message alerts are delivered
+        // through Telegram. The app only notifies on a
+        // real account disconnect.
+    }
+
+    func showDisconnect(
+        accountID: String,
+        label: String
+    ) async {
         guard AppSettings.notifications else {
             return
         }
@@ -127,53 +149,35 @@ final class NotificationManager:
             UNMutableNotificationContent()
 
         content.title =
-            title.isEmpty
-            ? "WhatsApp"
-            : title
+            AccountDisconnectPolicy.title
 
-        if AppSettings.previews {
-            content.body =
-                message.notificationBody
-        } else {
-            content.body =
-                "New message"
-        }
+        content.body =
+            AccountDisconnectPolicy.body(
+                for: label
+            )
 
         if AppSettings.sound {
             content.sound = .default
         }
 
-        if AppSettings.badge {
-            content.badge =
-                NSNumber(
-                    value: max(0, badge)
-                )
-        }
-
         content.categoryIdentifier =
-            ID.category
+            ID.disconnect
 
-        // Notifications from the same account/chat
-        // are grouped together by iOS.
         content.threadIdentifier =
-            "\(message.account_id)|\(message.chat_jid)"
+            "disconnect|\(accountID)"
 
         content.userInfo = [
             "app_user_id": UserWorkspace.id,
-            "account_id":
-                message.account_id,
-            "chat_jid":
-                message.chat_jid,
-            "message_id":
-                String(message.id),
-            "message_type":
-                message.message_type
+            "account_id": accountID,
+            "kind":
+                AccountDisconnectPolicy
+                    .notificationKind
         ]
 
         let request =
             UNNotificationRequest(
                 identifier:
-                    message.notificationIdentifier,
+                    "disconnect.\(accountID)",
                 content: content,
                 trigger: nil
             )
@@ -184,10 +188,79 @@ final class NotificationManager:
                     .add(request)
         } catch {
             print(
-                "Notification error:",
+                "Disconnect notification error:",
                 error
             )
         }
+    }
+
+    func clearDisconnect(
+        accountID: String
+    ) async {
+        let identifier =
+            "disconnect.\(accountID)"
+        UNUserNotificationCenter.current()
+            .removeDeliveredNotifications(
+                withIdentifiers: [identifier]
+            )
+        UNUserNotificationCenter.current()
+            .removePendingNotificationRequests(
+                withIdentifiers: [identifier]
+            )
+    }
+
+    func clearMessageNotifications() async {
+        let center =
+            UNUserNotificationCenter.current()
+        let delivered =
+            await center.deliveredNotifications()
+        let pending =
+            await center.pendingNotificationRequests()
+
+        let deliveredIDs =
+            delivered.compactMap { notification -> String? in
+                isMessageNotification(
+                    notification.request.content
+                )
+                ? notification.request.identifier
+                : nil
+            }
+
+        let pendingIDs =
+            pending.compactMap { request -> String? in
+                isMessageNotification(request.content)
+                ? request.identifier
+                : nil
+            }
+
+        if !deliveredIDs.isEmpty {
+            center.removeDeliveredNotifications(
+                withIdentifiers: deliveredIDs
+            )
+        }
+
+        if !pendingIDs.isEmpty {
+            center.removePendingNotificationRequests(
+                withIdentifiers: pendingIDs
+            )
+        }
+    }
+
+    private func isMessageNotification(
+        _ content: UNNotificationContent
+    ) -> Bool {
+        if content.categoryIdentifier == ID.category {
+            return true
+        }
+
+        let kind =
+            content.userInfo["kind"] as? String
+        if kind == AccountDisconnectPolicy.messageKind {
+            return true
+        }
+
+        return content.userInfo["message_id"] != nil
+            && content.userInfo["chat_jid"] != nil
     }
 
     private func routeToChat(
@@ -210,7 +283,12 @@ final class NotificationManager:
         willPresent notification:
             UNNotification
     ) async -> UNNotificationPresentationOptions {
-        guard UserWorkspace.ownsNotification(notification.request.content.userInfo) else { return [] }
+        let content = notification.request.content
+        guard UserWorkspace.ownsNotification(content.userInfo) else { return [] }
+        if content.categoryIdentifier == "WHATSAPP_MESSAGE"
+            || (content.userInfo["message_id"] != nil && content.userInfo["chat_jid"] != nil) {
+            return []
+        }
         var options:
             UNNotificationPresentationOptions =
                 [.banner, .list]
