@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   fast-chat:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - name: Verify persistent cache, deletion sync, isolation and phone input
